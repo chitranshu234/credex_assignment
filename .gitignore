@@ -15,6 +15,7 @@ Thumbs.db
 # Backend (Maven / Spring Boot)
 backend/target/
 backend/.mvn/
+backend/.local-data/
 !backend/.mvn/wrapper/
 *.log
 
