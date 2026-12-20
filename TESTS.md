@@ -1,6 +1,6 @@
 # Automated Test Suite (`TESTS.md`)
 
-Total automated tests on Day 1: **16 passing tests** (14 Spring Boot / JUnit 5 backend tests + 2 Vitest / React Testing Library frontend tests).
+Total automated tests on Day 1: **17 passing tests** (14 Spring Boot / JUnit 5 backend tests + 3 Vitest / React Testing Library frontend tests).
 
 ## How to Run All Tests
 
@@ -42,6 +42,7 @@ npm run test
 13. `dailySpendCapHardStopsBeforeExceedingFiveDollars` — Exhausts `DailySpendTrackerService` reservations against the `$4.50/day` hard cap (`225 * $0.02`) and verifies subsequent calls are blocked well below `$5/day`.
 14. `publicShareReportStripsLeadEmailAndCompanyAndRendersOgPng` — Runs full `POST /api/reports` -> `POST /api/leads` -> `GET /api/reports/{slug}` -> `GET /og/{slug}.png` against Flyway + JPA, confirming email/company are absent from public JSON and `/og/{slug}.png` renders a valid PNG (`0x89 0x50 0x4E 0x47`).
 
-### 4. Frontend Component & Persistence Tests — `frontend/src/App.test.tsx` (2 tests)
+### 4. Frontend Component & Persistence Tests — `frontend/src/App.test.tsx` (3 tests)
 15. `renders hero, plain-English intake, and workload builder with 6 providers` — Verifies core intake and calculation controls render accessibly without login.
 16. `persists workload edits in localStorage across reload` — Verifies workload edits persist cleanly in `localStorage` across component unmount/remount.
+17. `switches to Model Rates tab and displays verified 6-provider pricing table` — Verifies switching workspace tabs renders the verified 6-provider rate card table.

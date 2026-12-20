@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import App from "./App";
 
 describe("TokenTrim App", () => {
@@ -7,23 +7,34 @@ describe("TokenTrim App", () => {
     localStorage.clear();
     vi.restoreAllMocks();
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Offline test mode"));
+    Element.prototype.scrollIntoView = vi.fn();
   });
 
-  it("renders hero, plain-English intake, and workload builder with 6 providers", () => {
+  it("renders hero, plain-English intake, and workload builder with 6 providers", async () => {
     render(<App />);
-    expect(screen.getByText(/Cut your LLM API bill/i)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText(/Cut your LLM API bill/i)).toBeInTheDocument();
+    });
     expect(screen.getByLabelText(/Plain-English workload description/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Calculate savings breakdown/i })).toBeInTheDocument();
   });
 
-  it("persists workload edits in localStorage across reload", () => {
+  it("persists workload edits in localStorage across reload", async () => {
     const { unmount } = render(<App />);
-    const labelInput = screen.getByLabelText(/Workload 1 label/i) as HTMLInputElement;
+    const labelInput = (await screen.findByLabelText(/Workload 1 label/i)) as HTMLInputElement;
     fireEvent.change(labelInput, { target: { value: "Persistent RAG Copilot" } });
     unmount();
 
     render(<App />);
-    const reloadedInput = screen.getByLabelText(/Workload 1 label/i) as HTMLInputElement;
+    const reloadedInput = (await screen.findByLabelText(/Workload 1 label/i)) as HTMLInputElement;
     expect(reloadedInput.value).toBe("Persistent RAG Copilot");
+  });
+
+  it("switches to Model Rates tab and displays verified 6-provider pricing table", async () => {
+    render(<App />);
+    const ratesTab = await screen.findByRole("tab", { name: /Model Rates/i });
+    fireEvent.click(ratesTab);
+    expect(screen.getByText(/Verified Rate Card/i)).toBeInTheDocument();
+    expect(screen.getByText(/GPT-6.3 Astra/i)).toBeInTheDocument();
   });
 });
