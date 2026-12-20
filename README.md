@@ -42,6 +42,8 @@ docker compose up -d
 # Terminal 1: Start Spring Boot backend (port 8080)
 cd backend
 mvn spring-boot:run
+# Or if PostgreSQL isn't running locally yet, use the file-backed H2 Postgres-compatibility profile:
+# mvn spring-boot:run "-Dspring-boot.run.profiles=local"
 
 # Terminal 2: Start Vite React dev server (port 5173)
 cd frontend
