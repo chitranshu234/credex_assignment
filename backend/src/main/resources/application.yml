@@ -1,0 +1,46 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+
+spring:
+  application:
+    name: tokentrim-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/tokentrim}
+    username: ${DATABASE_USERNAME:tokentrim}
+    password: ${DATABASE_PASSWORD:tokentrim_dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+tokentrim:
+  app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}
+  ai:
+    enabled: ${AI_ENABLED:true}
+    provider: ${LLM_PROVIDER:openai}
+    api-key: ${LLM_API_KEY:}
+    model: ${LLM_MODEL:gpt-6-luna}
+    daily-spend-cap-usd: ${LLM_DAILY_SPEND_CAP_USD:4.50}
+    max-input-chars: ${LLM_MAX_INPUT_CHARS:2000}
+    timeout-ms: ${LLM_TIMEOUT_MS:12000}
+  email:
+    resend-api-key: ${RESEND_API_KEY:}
+    from-address: ${EMAIL_FROM:TokenTrim by Meterline <onboarding@resend.dev>}
+  rate-limit:
+    ai-per-hour: ${RATE_LIMIT_AI_PER_HOUR:15}
+    leads-per-hour: ${RATE_LIMIT_LEADS_PER_HOUR:10}
