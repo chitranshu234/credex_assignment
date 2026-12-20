@@ -1,0 +1,192 @@
+:root {
+  --tt-sky-1: #edf7ef;
+  --tt-sky-2: #d8efde;
+  --tt-sky-3: #c1e4cb;
+  --tt-sky-4: #a9d6b7;
+  --tt-glow: rgba(110, 198, 148, 0.35);
+  --tt-haze: rgba(255, 255, 255, 0.72);
+  --tt-ink: #0e2a20;
+  --tt-ink-muted: #2d5545;
+  --tt-ink-faint: #4c7464;
+  --tt-rail: rgba(16, 70, 50, 0.13);
+  --tt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tt-root {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  min-height: 100vh;
+  color: var(--tt-ink);
+  font-family: "Inter Tight", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: linear-gradient(
+    180deg,
+    var(--tt-sky-1) 0px,
+    var(--tt-sky-2) 640px,
+    var(--tt-sky-3) 1400px,
+    var(--tt-sky-4) 100%
+  );
+}
+
+.tt-sky {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1450px;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 65%, transparent);
+  mask-image: linear-gradient(180deg, #000 65%, transparent);
+  background:
+    radial-gradient(65% 55% at 8% 85%, var(--tt-glow) 0%, transparent 72%),
+    radial-gradient(58% 48% at 88% 8%, var(--tt-haze) 0%, transparent 70%);
+}
+
+.tt-orbits {
+  position: absolute;
+  left: 50%;
+  top: -120px;
+  width: 1760px;
+  height: 1760px;
+  margin-left: -880px;
+  transform: translateY(calc(var(--tt-sy, 0) * -0.1px)) rotate(calc(var(--tt-sy, 0) * 0.004deg));
+}
+
+.tt-ring {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.72);
+  stroke-width: 1.2;
+}
+
+.tt-ring-soft {
+  fill: none;
+  stroke: rgba(18, 78, 54, 0.14);
+  stroke-width: 1;
+}
+
+.tt-sat {
+  fill: #15803d;
+  filter: drop-shadow(0 0 6px rgba(21, 128, 61, 0.45));
+}
+
+.tt-rails {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tt-rails i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--tt-rail) 8%, var(--tt-rail) 92%, transparent);
+}
+
+.tt-rails i:nth-child(1) {
+  left: calc(50% - 336px);
+}
+
+.tt-rails i:nth-child(2) {
+  left: calc(50% + 336px);
+}
+
+.tt-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  transition: background-color 0.3s var(--tt-ease), backdrop-filter 0.3s, box-shadow 0.3s;
+}
+
+.tt-nav[data-scrolled="true"] {
+  background: rgba(235, 248, 238, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow: 0 1px 0 rgba(16, 70, 50, 0.12);
+}
+
+.tt-stage {
+  position: relative;
+  z-index: 2;
+  perspective: 1800px;
+  perspective-origin: 50% 0;
+}
+
+.tt-app-shell {
+  --t: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(240, 250, 243, 0.82));
+  border: 1px solid rgba(18, 78, 54, 0.16);
+  border-radius: 22px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 42px 96px -34px rgba(15, 58, 42, 0.24),
+    0 14px 32px -18px rgba(15, 58, 42, 0.14);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  transform-origin: 50% 0;
+  transform: translateY(calc(var(--t) * 18px)) rotateX(calc(var(--t) * 8deg)) scale(calc(1 - var(--t) * 0.025));
+  will-change: transform;
+  overflow: hidden;
+}
+
+.tt-glass-card {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(18, 78, 54, 0.14);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 16px 40px -24px rgba(15, 58, 42, 0.18);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.tt-tab-rail {
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(16, 70, 50, 0.08);
+  border: 1px solid rgba(16, 70, 50, 0.12);
+}
+
+.tt-tab-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px -2px rgba(14, 42, 32, 0.18);
+  transition: left 0.3s var(--tt-ease), width 0.3s var(--tt-ease);
+}
+
+.tt-wordmark {
+  position: relative;
+  height: clamp(84px, 14vw, 175px);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent);
+  mask-image: linear-gradient(180deg, #000 45%, transparent);
+}
+
+.tt-wordmark text {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  fill: none;
+  stroke: rgba(16, 70, 50, 0.24);
+  stroke-width: 1.25;
+}
+
+@media (max-width: 900px) {
+  .tt-rails i:nth-child(1) {
+    left: 16px;
+  }
+  .tt-rails i:nth-child(2) {
+    left: calc(100% - 17px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-app-shell {
+    transform: none !important;
+  }
+  .tt-orbits {
+    transform: none !important;
+  }
+}

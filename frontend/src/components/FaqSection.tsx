@@ -24,17 +24,23 @@ const FAQS = [
 ];
 
 export const FaqSection: React.FC = () => (
-  <section aria-labelledby="faq-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-    <h2 id="faq-heading" className="text-lg font-semibold text-slate-900">
-      Methodology &amp; FAQ
-    </h2>
-    <dl className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-      {FAQS.map((item) => (
-        <div key={item.q} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4">
-          <dt className="text-sm font-semibold text-slate-900">{item.q}</dt>
-          <dd className="mt-1 text-xs leading-relaxed text-slate-600">{item.a}</dd>
-        </div>
-      ))}
-    </dl>
+  <section id="faq" aria-labelledby="faq-heading" className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    <div className="tt-glass-card rounded-2xl p-6 sm:p-8">
+      <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-900/75">
+        <span className="h-px w-5 bg-emerald-900/40" aria-hidden="true" />
+        Transparency
+      </span>
+      <h2 id="faq-heading" className="mt-2 text-2xl font-medium tracking-tight text-emerald-950">
+        Methodology &amp; FAQ
+      </h2>
+      <dl className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+        {FAQS.map((item) => (
+          <div key={item.q} className="rounded-xl border border-emerald-900/10 bg-white/75 p-4">
+            <dt className="text-sm font-semibold text-emerald-950">{item.q}</dt>
+            <dd className="mt-1.5 text-xs leading-relaxed text-emerald-900/80">{item.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   </section>
 );

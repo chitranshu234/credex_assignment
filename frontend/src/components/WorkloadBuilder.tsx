@@ -22,7 +22,7 @@ function InferredBadge({ show }: { show: boolean }) {
   if (!show) return null;
   return (
     <span
-      className="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900"
+      className="ml-1.5 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900"
       title="Estimated by AI intake — please verify before calculating"
     >
       AI inferred
@@ -95,22 +95,22 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
     <section
       id="workload-builder"
       aria-labelledby="builder-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+      className="rounded-2xl border border-emerald-900/12 bg-white/75 p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-900/10 pb-3.5">
         <div>
-          <h2 id="builder-heading" className="text-lg font-semibold text-slate-900">
+          <h2 id="builder-heading" className="text-base font-semibold text-emerald-950">
             Review &amp; edit workload lines
           </h2>
-          <p className="text-xs text-slate-600">
-            Your inputs persist across page reloads. Covers 6 providers and current Dec 2026 list rates.
+          <p className="text-xs text-emerald-900/75">
+            Form state persists across page reloads. Covers 6 providers and current Dec 2026 list rates.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onResetDefaults}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/15 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-50"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset sample
@@ -119,7 +119,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
             type="button"
             onClick={addLine}
             disabled={lines.length >= 20}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-200 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-950 hover:bg-emerald-200/70 disabled:opacity-50"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Add workload line
@@ -127,7 +127,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-5">
+      <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         {lines.map((line, index) => {
           const providerModels = catalog.models.filter((m) => m.provider === line.provider);
           const selectedModel = catalog.models.find((m) => m.id === line.modelId);
@@ -136,12 +136,12 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
           return (
             <fieldset
               key={line.id}
-              className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 transition hover:border-slate-300"
+              className="rounded-xl border border-emerald-900/12 bg-emerald-50/45 p-4 transition hover:border-emerald-800/25"
             >
               <legend className="sr-only">Workload line {index + 1}</legend>
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-950 text-xs font-bold text-white">
                     {index + 1}
                   </span>
                   <input
@@ -151,11 +151,11 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     maxLength={120}
                     value={line.label}
                     onChange={(e) => updateLine(index, { label: e.target.value }, "label")}
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="rounded-lg border border-emerald-900/15 bg-white px-2.5 py-1 text-sm font-semibold text-emerald-950 focus:border-emerald-700 focus:outline-none"
                   />
                   {hasInferred && (
                     <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
-                      {line.inferredFields.length} AI-inferred field(s) — check values
+                      {line.inferredFields.length} AI-inferred field(s)
                     </span>
                   )}
                 </div>
@@ -165,7 +165,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     type="button"
                     onClick={() => removeLine(index)}
                     aria-label={`Remove workload line ${line.label}`}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Remove
@@ -174,14 +174,14 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
               </div>
 
               {line.reasoningNote && (
-                <p className="mb-3 rounded-lg bg-white px-3 py-1.5 text-xs text-slate-600 ring-1 ring-slate-200/80">
-                  <strong className="font-medium text-slate-800">Intake note:</strong> {line.reasoningNote}
+                <p className="mb-3 rounded-lg bg-white/85 px-3 py-1.5 text-xs text-emerald-900 ring-1 ring-emerald-900/10">
+                  <strong className="font-medium">Intake note:</strong> {line.reasoningNote}
                 </p>
               )}
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label htmlFor={`provider-${line.id}`} className="block text-xs font-medium text-slate-700">
+                  <label htmlFor={`provider-${line.id}`} className="block text-xs font-medium text-emerald-950">
                     Current provider
                     <InferredBadge show={line.inferredFields.includes("modelId")} />
                   </label>
@@ -189,7 +189,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     id={`provider-${line.id}`}
                     value={line.provider}
                     onChange={(e) => handleProviderChange(index, e.target.value as ProviderId)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2.5 py-2 text-sm text-emerald-950 focus:border-emerald-700 focus:outline-none"
                   >
                     {catalog.providers.map((p) => (
                       <option key={p.value} value={p.value}>
@@ -200,7 +200,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor={`model-${line.id}`} className="block text-xs font-medium text-slate-700">
+                  <label htmlFor={`model-${line.id}`} className="block text-xs font-medium text-emerald-950">
                     Current model
                     <InferredBadge show={line.inferredFields.includes("modelId")} />
                   </label>
@@ -208,7 +208,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     id={`model-${line.id}`}
                     value={line.modelId}
                     onChange={(e) => updateLine(index, { modelId: e.target.value }, "modelId")}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2.5 py-2 text-sm text-emerald-950 focus:border-emerald-700 focus:outline-none"
                   >
                     {providerModels.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -219,7 +219,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor={`task-${line.id}`} className="block text-xs font-medium text-slate-700">
+                  <label htmlFor={`task-${line.id}`} className="block text-xs font-medium text-emerald-950">
                     Task type
                     <InferredBadge show={line.inferredFields.includes("taskType")} />
                   </label>
@@ -227,7 +227,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     id={`task-${line.id}`}
                     value={line.taskType}
                     onChange={(e) => updateLine(index, { taskType: e.target.value as TaskType }, "taskType")}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2.5 py-2 text-sm text-emerald-950 focus:border-emerald-700 focus:outline-none"
                   >
                     {catalog.taskTypes.map((t) => (
                       <option key={t.value} value={t.value}>
@@ -238,7 +238,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor={`quality-${line.id}`} className="block text-xs font-medium text-slate-700">
+                  <label htmlFor={`quality-${line.id}`} className="block text-xs font-medium text-emerald-950">
                     Quality requirement
                     <InferredBadge show={line.inferredFields.includes("qualityRequirement")} />
                   </label>
@@ -252,7 +252,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                         "qualityRequirement"
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2.5 py-2 text-sm text-emerald-950 focus:border-emerald-700 focus:outline-none"
                   >
                     {catalog.qualityRequirements.map((q) => (
                       <option key={q.value} value={q.value}>
@@ -263,7 +263,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor={`req-${line.id}`} className="block text-xs font-medium text-slate-700">
+                  <label htmlFor={`req-${line.id}`} className="block text-xs font-medium text-emerald-950">
                     Requests / month
                     <InferredBadge show={line.inferredFields.includes("requestsPerMonth")} />
                   </label>
@@ -277,12 +277,12 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     onChange={(e) =>
                       updateLine(index, { requestsPerMonth: Math.max(1, Number(e.target.value)) }, "requestsPerMonth")
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2.5 py-2 text-sm tabular-nums text-emerald-950 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor={`in-tok-${line.id}`} className="block text-xs font-medium text-slate-700">
+                  <label htmlFor={`in-tok-${line.id}`} className="block text-xs font-medium text-emerald-950">
                     Avg input tokens / req
                     <InferredBadge show={line.inferredFields.includes("avgInputTokens")} />
                   </label>
@@ -296,12 +296,12 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     onChange={(e) =>
                       updateLine(index, { avgInputTokens: Math.max(1, Number(e.target.value)) }, "avgInputTokens")
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2.5 py-2 text-sm tabular-nums text-emerald-950 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor={`out-tok-${line.id}`} className="block text-xs font-medium text-slate-700">
+                  <label htmlFor={`out-tok-${line.id}`} className="block text-xs font-medium text-emerald-950">
                     Avg output tokens / req
                     <InferredBadge show={line.inferredFields.includes("avgOutputTokens")} />
                   </label>
@@ -315,13 +315,13 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     onChange={(e) =>
                       updateLine(index, { avgOutputTokens: Math.max(0, Number(e.target.value)) }, "avgOutputTokens")
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2.5 py-2 text-sm tabular-nums text-emerald-950 focus:border-emerald-700 focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label htmlFor={`prefix-${line.id}`} className="block text-xs font-medium text-slate-700">
+                    <label htmlFor={`prefix-${line.id}`} className="block text-xs font-medium text-emerald-950">
                       Repeated prefix %
                       <InferredBadge show={line.inferredFields.includes("repeatedPrefixSharePct")} />
                     </label>
@@ -339,11 +339,11 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                           "repeatedPrefixSharePct"
                         )
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2 py-2 text-sm tabular-nums text-emerald-950 focus:border-emerald-700 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label htmlFor={`batch-${line.id}`} className="block text-xs font-medium text-slate-700">
+                    <label htmlFor={`batch-${line.id}`} className="block text-xs font-medium text-emerald-950">
                       24h batchable %
                       <InferredBadge show={line.inferredFields.includes("batchableSharePct")} />
                     </label>
@@ -361,14 +361,14 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                           "batchableSharePct"
                         )
                       }
-                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm tabular-nums text-slate-900 focus:border-emerald-600 focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-emerald-900/15 bg-white px-2 py-2 text-sm tabular-nums text-emerald-950 focus:border-emerald-700 focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
 
               {selectedModel && (
-                <p className="mt-2.5 text-[11px] text-slate-500">
+                <p className="mt-2.5 text-[11px] text-emerald-900/75">
                   List rate: <span className="font-mono">${selectedModel.inputPer1M}/1M in</span> ·{" "}
                   <span className="font-mono">${selectedModel.outputPer1M}/1M out</span>
                   {selectedModel.supportsCaching && (
@@ -383,7 +383,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                     href={selectedModel.pricingUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="underline hover:text-slate-700"
+                    className="font-medium underline hover:text-emerald-950"
                   >
                     Official source
                   </a>
@@ -394,19 +394,19 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
         })}
 
         {errorMessage && (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-900">
+          <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2.5 text-sm text-rose-900">
             {errorMessage}
           </div>
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-emerald-900/75">
             No login or email required to calculate your savings breakdown.
           </p>
           <button
             type="submit"
             disabled={isCalculating}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-60"
           >
             {isCalculating ? (
               <>
