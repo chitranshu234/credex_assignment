@@ -186,4 +186,50 @@ class CostEngineServiceTest {
         assertTrue(result.topThreeOptions().size() <= 3);
         assertTrue(result.topThreeOptions().stream().anyMatch(ModelOptionComparison::recommended));
     }
+
+    @Test
+    void haikuLongContextOver100kTriggersFiveXRateAndPrefersFlatRateModel() {
+        // 150k input tokens triggers Claude Haiku 5.5's >100k 5x pricing ($0.50/$2.50),
+        // so Gemini 2.5 Flash-Lite ($0.10/$0.40, 1M context) must beat it cleanly.
+        WorkloadLineInput line = new WorkloadLineInput(
+                "Long Document Classifier",
+                "claude-haiku-5-5",
+                1_000,
+                150_000,
+                1_000,
+                TaskType.CLASSIFICATION_EXTRACTION,
+                QualityRequirement.CHEAPEST_THAT_WORKS,
+                0,
+                0
+        );
+
+        LineAuditResult result = engine.evaluateLine(line);
+        // 1,000 * 150k = 150M in * $0.50 = $75.00 + 1M out * $2.50 = $2.50 => $77.50 baseline
+        assertEquals(new BigDecimal("77.50"), result.currentMonthlyCostUsd());
+        assertTrue(result.optimizationNotes().stream().anyMatch(n -> n.contains("100k")));
+        assertEquals("ministral-3-3b", result.recommendedModelId());
+        assertEquals(new BigDecimal("15.10"), result.optimizedMonthlyCostUsd());
+    }
+
+    @Test
+    void openAiLongContextOver272kRespectsContextWindowAndLongContextMultiplier() {
+        // 300k input + 2k output = 302k tokens -> excludes 256k/131k models like mistral-5-flash / Muse-Glimmer-30B
+        WorkloadLineInput line = new WorkloadLineInput(
+                "300k Repo Analysis",
+                "gpt-6.2-sol",
+                1_000,
+                300_000,
+                2_000,
+                TaskType.CODE_GENERATION,
+                QualityRequirement.GOOD_ENOUGH,
+                0,
+                0
+        );
+
+        LineAuditResult result = engine.evaluateLine(line);
+        // GPT-6.2 Sol >272k: 2x input ($4.00/1M) * 300M = $1,200 + 1.5x output ($15.00/1M) * 2M = $30 => $1,230.00
+        assertEquals(new BigDecimal("1230.00"), result.currentMonthlyCostUsd());
+        ModelSpec rec = catalog.findById(result.recommendedModelId()).orElseThrow();
+        assertTrue(rec.contextWindowTokens() >= 302_000, "Recommended model must fit >302k context");
+    }
 }

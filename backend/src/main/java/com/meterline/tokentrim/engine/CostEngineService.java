@@ -36,7 +36,18 @@ public class CostEngineService {
     private static final BigDecimal METERLINE_DISCOUNT = new BigDecimal("0.20");
     private static final BigDecimal HIGH_SAVINGS_THRESHOLD = new BigDecimal("1000.00");
     private static final BigDecimal LOW_SAVINGS_THRESHOLD = new BigDecimal("50.00");
+    private static final int HAIKU_LONG_CONTEXT_TOKENS = 100_000;
+    private static final int OPENAI_LONG_CONTEXT_TOKENS = 272_000;
     private static final MathContext MC = MathContext.DECIMAL64;
+
+    private record EffectiveRates(
+            BigDecimal inputPer1M,
+            BigDecimal outputPer1M,
+            BigDecimal cacheReadPer1M,
+            BigDecimal cacheWritePer1M,
+            String cliffNote
+    ) {
+    }
 
     private final ModelCatalogService catalog;
 
@@ -123,12 +134,17 @@ public class CostEngineService {
 
         List<String> notes = new ArrayList<>();
 
-        // Stage 0: Baseline cost C0 on current model (uncached, sync list rates)
+        // Stage 0: Baseline cost C0 on current model (uncached, sync list rates incl. long-context tiers)
+        EffectiveRates currentRates = effectiveRates(current, line.avgInputTokens());
+        if (currentRates.cliffNote() != null) {
+            notes.add("Baseline note: " + currentRates.cliffNote());
+        }
         BigDecimal c0Raw = monthlyUncachedCost(current, line.requestsPerMonth(), line.avgInputTokens(), line.avgOutputTokens());
         BigDecimal c0 = money(c0Raw);
 
-        // Stage 1: Model downgrade (strictly cheaper eligible model meeting task+quality requirement)
-        List<ModelSpec> eligibleModels = findEligibleModels(line.taskType(), line.qualityRequirement());
+        // Stage 1: Model downgrade (strictly cheaper eligible model fitting prompt context + quality requirement)
+        int requiredContextTokens = line.avgInputTokens() + line.avgOutputTokens();
+        List<ModelSpec> eligibleModels = findEligibleModels(line.taskType(), line.qualityRequirement(), requiredContextTokens);
         ModelSpec recommended = eligibleModels.stream()
                 .filter(candidate -> monthlyUncachedCost(candidate, line.requestsPerMonth(), line.avgInputTokens(), line.avgOutputTokens())
                         .compareTo(c0Raw) < 0)
@@ -140,6 +156,10 @@ public class CostEngineService {
             recommended = current;
             targetRaw = c0Raw;
         }
+        EffectiveRates recommendedRates = effectiveRates(recommended, line.avgInputTokens());
+        if (!Objects.equals(recommended.id(), current.id()) && recommendedRates.cliffNote() != null) {
+            notes.add(recommendedRates.cliffNote());
+        }
         BigDecimal c1 = money(targetRaw);
         BigDecimal downgradeSavings = c0.subtract(c1).max(BigDecimal.ZERO);
 
@@ -150,7 +170,7 @@ public class CostEngineService {
         String routingNote;
 
         if (easySharePct > 0) {
-            routedSmall = findCheapestSmallRoutingPartner(line.taskType(), recommended);
+            routedSmall = findCheapestSmallRoutingPartner(line.taskType(), recommended, line.avgInputTokens(), requiredContextTokens);
             if (routedSmall != null) {
                 BigDecimal smallCostRaw = monthlyUncachedCost(routedSmall, line.requestsPerMonth(), line.avgInputTokens(), line.avgOutputTokens());
                 if (smallCostRaw.compareTo(targetRaw) < 0) {
@@ -292,14 +312,15 @@ public class CostEngineService {
             return uncached;
         }
 
+        EffectiveRates rates = effectiveRates(model, line.avgInputTokens());
         // Conservative effective cache hit ratio: 90% hits / 10% TTL refresh writes at >= 1,000 req/mo;
         // 75% hits / 25% writes below 1,000 req/mo.
         BigDecimal hitRate = line.requestsPerMonth() >= 1000 ? new BigDecimal("0.90") : new BigDecimal("0.75");
         BigDecimal writeRate = BigDecimal.ONE.subtract(hitRate);
-        BigDecimal effectivePrefixRate = hitRate.multiply(model.cacheReadPer1M(), MC)
-                .add(writeRate.multiply(model.cacheWritePer1M(), MC), MC);
+        BigDecimal effectivePrefixRate = hitRate.multiply(rates.cacheReadPer1M(), MC)
+                .add(writeRate.multiply(rates.cacheWritePer1M(), MC), MC);
 
-        if (effectivePrefixRate.compareTo(model.inputPer1M()) >= 0) {
+        if (effectivePrefixRate.compareTo(rates.inputPer1M()) >= 0) {
             return uncached;
         }
 
@@ -311,10 +332,10 @@ public class CostEngineService {
                 .multiply(effectivePrefixRate, MC);
         BigDecimal suffixInputCost = requests.multiply(BigDecimal.valueOf(uncachedSuffixTokens), MC)
                 .divide(ONE_MILLION, MC)
-                .multiply(model.inputPer1M(), MC);
+                .multiply(rates.inputPer1M(), MC);
         BigDecimal outputCost = requests.multiply(BigDecimal.valueOf(line.avgOutputTokens()), MC)
                 .divide(ONE_MILLION, MC)
-                .multiply(model.outputPer1M(), MC);
+                .multiply(rates.outputPer1M(), MC);
 
         return prefixInputCost.add(suffixInputCost, MC).add(outputCost, MC);
     }
@@ -355,20 +376,57 @@ public class CostEngineService {
     }
 
     public BigDecimal monthlyUncachedCost(ModelSpec model, long requestsPerMonth, int avgInputTokens, int avgOutputTokens) {
+        EffectiveRates rates = effectiveRates(model, avgInputTokens);
         BigDecimal req = BigDecimal.valueOf(requestsPerMonth);
         BigDecimal inCost = req.multiply(BigDecimal.valueOf(avgInputTokens), MC)
                 .divide(ONE_MILLION, MC)
-                .multiply(model.inputPer1M(), MC);
+                .multiply(rates.inputPer1M(), MC);
         BigDecimal outCost = req.multiply(BigDecimal.valueOf(avgOutputTokens), MC)
                 .divide(ONE_MILLION, MC)
-                .multiply(model.outputPer1M(), MC);
+                .multiply(rates.outputPer1M(), MC);
         return inCost.add(outCost, MC);
     }
 
+    private EffectiveRates effectiveRates(ModelSpec model, int avgInputTokens) {
+        if ("claude-haiku-5-5".equals(model.id()) && avgInputTokens > HAIKU_LONG_CONTEXT_TOKENS) {
+            BigDecimal five = new BigDecimal("5");
+            return new EffectiveRates(
+                    model.inputPer1M().multiply(five, MC),
+                    model.outputPer1M().multiply(five, MC),
+                    model.cacheReadPer1M().multiply(five, MC),
+                    model.cacheWritePer1M().multiply(five, MC),
+                    "Claude Haiku 5.5 prompts >100k tokens trigger Anthropic's 5x long-context tier ($0.50/$2.50 per 1M)."
+            );
+        }
+        if (model.provider() == com.meterline.tokentrim.catalog.ProviderId.OPENAI && avgInputTokens > OPENAI_LONG_CONTEXT_TOKENS) {
+            BigDecimal two = new BigDecimal("2");
+            BigDecimal onePointFive = new BigDecimal("1.5");
+            return new EffectiveRates(
+                    model.inputPer1M().multiply(two, MC),
+                    model.outputPer1M().multiply(onePointFive, MC),
+                    model.cacheReadPer1M().multiply(two, MC),
+                    model.cacheWritePer1M().multiply(two, MC),
+                    model.displayName() + " prompts >272k tokens trigger OpenAI's long-context tier (2x input/cache, 1.5x output)."
+            );
+        }
+        return new EffectiveRates(
+                model.inputPer1M(),
+                model.outputPer1M(),
+                model.cacheReadPer1M(),
+                model.cacheWritePer1M(),
+                null
+        );
+    }
+
     public List<ModelSpec> findEligibleModels(TaskType taskType, QualityRequirement requirement) {
+        return findEligibleModels(taskType, requirement, 0);
+    }
+
+    public List<ModelSpec> findEligibleModels(TaskType taskType, QualityRequirement requirement, int requiredContextTokens) {
         int threshold = minimumScoreRequired(taskType, requirement);
         return catalog.listAllModels().stream()
                 .filter(m -> requirement != QualityRequirement.MUST_STAY_FRONTIER || m.tier() == QualityTier.FLAGSHIP)
+                .filter(m -> m.contextWindowTokens() >= requiredContextTokens)
                 .filter(m -> m.scoreFor(taskType) >= threshold)
                 .toList();
     }
@@ -403,13 +461,22 @@ public class CostEngineService {
         };
     }
 
-    private ModelSpec findCheapestSmallRoutingPartner(TaskType taskType, ModelSpec targetModel) {
+    private ModelSpec findCheapestSmallRoutingPartner(
+            TaskType taskType,
+            ModelSpec targetModel,
+            int avgInputTokens,
+            int requiredContextTokens
+    ) {
         int minSmallScore = minimumScoreRequired(taskType, QualityRequirement.CHEAPEST_THAT_WORKS);
         return catalog.listAllModels().stream()
                 .filter(m -> m.tier() == QualityTier.SMALL)
                 .filter(m -> !Objects.equals(m.id(), targetModel.id()))
+                .filter(m -> m.contextWindowTokens() >= requiredContextTokens)
                 .filter(m -> m.scoreFor(taskType) >= minSmallScore)
-                .min(Comparator.comparing(m -> m.inputPer1M().add(m.outputPer1M())))
+                .min(Comparator.comparing(m -> {
+                    EffectiveRates r = effectiveRates(m, avgInputTokens);
+                    return r.inputPer1M().add(r.outputPer1M());
+                }))
                 .orElse(null);
     }
 
