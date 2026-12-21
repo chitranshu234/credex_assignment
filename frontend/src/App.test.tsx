@@ -37,4 +37,12 @@ describe("TokenTrim App", () => {
     expect(screen.getByText(/Verified Rate Card/i)).toBeInTheDocument();
     expect(screen.getByText(/GPT-6.3 Astra/i)).toBeInTheDocument();
   });
+
+  it("loads the Lean Stack (<$50) preset into the workload builder", async () => {
+    render(<App />);
+    const leanBtn = await screen.findByRole("button", { name: /Lean Stack/i });
+    fireEvent.click(leanBtn);
+    const labelInput = (await screen.findByLabelText(/Workload 1 label/i)) as HTMLInputElement;
+    expect(labelInput.value).toBe("Lean Ticket Classifier");
+  });
 });

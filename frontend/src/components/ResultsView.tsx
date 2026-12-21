@@ -38,6 +38,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
 }) => {
   const [shareLoading, setShareLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copiedMd, setCopiedMd] = useState(false);
 
   const [email, setEmail] = useState("");
   const [companyName, setCompanyName] = useState("");
@@ -63,6 +64,30 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
     } finally {
       setShareLoading(false);
     }
+  }
+
+  async function handleCopyMarkdown() {
+    const linesTable = summary.lineResults
+      .map(
+        (l) =>
+          `| ${l.label} | ${l.currentModelDisplayName} (${formatUsd(l.currentMonthlyCostUsd, true)}) | ${l.recommendedModelDisplayName} (${formatUsd(l.optimizedMonthlyCostUsd, true)}) | -${formatUsd(l.directMonthlySavingsUsd, true)}/mo |`
+      )
+      .join("\n");
+
+    const md = [
+      `## TokenTrim LLM Cost Audit`,
+      `- **Current spend:** ${formatUsd(summary.totalCurrentMonthlyCostUsd, true)}/mo`,
+      `- **Optimized spend:** ${formatUsd(summary.totalOptimizedMonthlyCostUsd, true)}/mo (${summary.directSavingsPct}% reduction)`,
+      `- **Annual direct savings:** ${formatUsd(summary.totalDirectAnnualSavingsUsd)}/yr`,
+      "",
+      "| Workload | Current | Recommended | Monthly Savings |",
+      "| :--- | :--- | :--- | :--- |",
+      linesTable
+    ].join("\n");
+
+    await navigator.clipboard?.writeText(md);
+    setCopiedMd(true);
+    setTimeout(() => setCopiedMd(false), 2500);
   }
 
   async function handleLeadSubmit(e: React.FormEvent) {
@@ -108,24 +133,44 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           </div>
 
           {!isPublicView && (
-            <button
-              type="button"
-              onClick={handleCopyShareLink}
-              disabled={shareLoading}
-              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-medium text-white ring-1 ring-white/25 transition hover:bg-white/25 sm:text-sm"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                  Share link copied
-                </>
-              ) : (
-                <>
-                  <Share2 className="h-4 w-4" aria-hidden="true" />
-                  {shareLoading ? "Creating link..." : "Share public link"}
-                </>
-              )}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyMarkdown}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-xs font-medium text-white ring-1 ring-white/20 transition hover:bg-white/20"
+              >
+                {copiedMd ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                    Copied Markdown
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    Copy Markdown
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                disabled={shareLoading}
+                className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-medium text-white ring-1 ring-white/25 transition hover:bg-white/25 sm:text-sm"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                    Share link copied
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-4 w-4" aria-hidden="true" />
+                    {shareLoading ? "Creating link..." : "Share public link"}
+                  </>
+                )}
+              </button>
+            </div>
           )}
         </div>
 

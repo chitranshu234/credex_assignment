@@ -30,6 +30,40 @@ function InferredBadge({ show }: { show: boolean }) {
   );
 }
 
+const CODE_AGENT_PRESET: WorkloadLineDraft[] = [
+  {
+    id: "preset-code-1",
+    label: "PR Review & Code Agent",
+    provider: "ANTHROPIC",
+    modelId: "claude-fable-5-2",
+    requestsPerMonth: 12000,
+    avgInputTokens: 4200,
+    avgOutputTokens: 900,
+    taskType: "CODE_GENERATION",
+    qualityRequirement: "GOOD_ENOUGH",
+    repeatedPrefixSharePct: 70,
+    batchableSharePct: 0,
+    inferredFields: []
+  }
+];
+
+const LEAN_STACK_PRESET: WorkloadLineDraft[] = [
+  {
+    id: "preset-lean-1",
+    label: "Lean Ticket Classifier",
+    provider: "GOOGLE",
+    modelId: "gemini-2.5-flash-lite",
+    requestsPerMonth: 15000,
+    avgInputTokens: 1200,
+    avgOutputTokens: 200,
+    taskType: "CLASSIFICATION_EXTRACTION",
+    qualityRequirement: "CHEAPEST_THAT_WORKS",
+    repeatedPrefixSharePct: 0,
+    batchableSharePct: 0,
+    inferredFields: []
+  }
+];
+
 export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
   catalog,
   lines,
@@ -106,14 +140,28 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
             Form state persists across page reloads. Covers 6 providers and current Dec 2026 list rates.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={onResetDefaults}
             className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/15 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-50"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Reset sample
+            Support + Tagger
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeLines(CODE_AGENT_PRESET)}
+            className="rounded-full border border-emerald-900/15 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-50"
+          >
+            Code Agent
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangeLines(LEAN_STACK_PRESET)}
+            className="rounded-full border border-emerald-900/15 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-50"
+          >
+            Lean Stack (&lt;$50)
           </button>
           <button
             type="button"
