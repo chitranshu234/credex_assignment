@@ -109,4 +109,35 @@ class IntakeSchemaValidatorTest {
                 """;
         assertThrows(SchemaValidationException.class, () -> validator.parseAndValidate(unknownModel));
     }
+
+    @Test
+    void proseWrappedJsonAndStringifiedNumbersResolveCleanly() {
+        String wrapped = """
+                Sure! Here is the extracted workload breakdown:
+                {
+                  "lines": [
+                    {
+                      "label": "Open-Weight Summariser",
+                      "modelId": "llama-3.3-70b",
+                      "requestsPerMonth": "50,000",
+                      "avgInputTokens": "4200",
+                      "avgOutputTokens": "600",
+                      "taskType": "SUMMARISATION",
+                      "qualityRequirement": "GOOD_ENOUGH",
+                      "repeatedPrefixSharePct": 20,
+                      "batchableSharePct": 80,
+                      "inferredFields": ["avgInputTokens", "avgOutputTokens"],
+                      "reasoningNote": "Mapped Llama family to hosted open-weight tier."
+                    }
+                  ]
+                }
+                Hope that helps!
+                """;
+
+        List<IntakeLineSuggestion> lines = validator.parseAndValidate(wrapped);
+        assertEquals(1, lines.size());
+        assertEquals("meta-models/Muse-Glimmer-30B", lines.get(0).modelId());
+        assertEquals(50_000L, lines.get(0).requestsPerMonth());
+        assertEquals(4_200, lines.get(0).avgInputTokens());
+    }
 }

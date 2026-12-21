@@ -27,10 +27,11 @@ public class IntakeSchemaValidator {
             "taskType", "qualityRequirement", "repeatedPrefixSharePct", "batchableSharePct"
     );
 
-    // Maps well-known legacy model names users often write in plain English ("GPT-4-class")
-    // to their current-generation catalog equivalents.
+    // Maps well-known legacy or open-weight family names users write in plain English
+    // to their current verified catalog equivalents.
     private static final Map<String, String> LEGACY_MODEL_ALIASES = Map.ofEntries(
             Map.entry("gpt-4", "gpt-6.2-sol"),
+            Map.entry("gpt-4-class", "gpt-6.2-sol"),
             Map.entry("gpt-4o", "gpt-6.2-sol"),
             Map.entry("gpt-4-turbo", "gpt-6.3-astra"),
             Map.entry("gpt-4.1", "gpt-6.2-sol"),
@@ -38,17 +39,26 @@ public class IntakeSchemaValidator {
             Map.entry("gpt-4o-mini", "gpt-6-luna"),
             Map.entry("gpt-4.1-mini", "gpt-6-luna"),
             Map.entry("claude-3.5-sonnet", "claude-sonnet-5-5"),
+            Map.entry("claude-3.7-sonnet", "claude-sonnet-5-5"),
+            Map.entry("claude-3-7-sonnet", "claude-sonnet-5-5"),
             Map.entry("claude-sonnet-4", "claude-sonnet-5-5"),
             Map.entry("claude-4-sonnet", "claude-sonnet-5-5"),
             Map.entry("claude-opus-4", "claude-opus-5-5"),
             Map.entry("claude-3.5-haiku", "claude-haiku-5-5"),
             Map.entry("claude-haiku-4.5", "claude-haiku-5-5"),
+            Map.entry("gemini-1.5-pro", "gemini-4-carbon"),
             Map.entry("gemini-2.5-pro", "gemini-4-carbon"),
             Map.entry("gemini-3.1-pro", "gemini-4-carbon"),
+            Map.entry("gemini-2.0-flash", "gemini-3.8-flash"),
             Map.entry("gemini-2.5-flash", "gemini-3.8-flash"),
             Map.entry("gemini-3-flash", "gemini-3.8-flash"),
             Map.entry("deepseek-chat", "deepseek-flash"),
-            Map.entry("deepseek-reasoner", "deepseek-v4-pro")
+            Map.entry("deepseek-v3", "deepseek-flash"),
+            Map.entry("deepseek-reasoner", "deepseek-v4-pro"),
+            Map.entry("deepseek-r1", "deepseek-v4-pro"),
+            Map.entry("mistral-small", "mistral-5-flash"),
+            Map.entry("llama-3.3-70b", "meta-models/Muse-Glimmer-30B"),
+            Map.entry("llama-4-maverick", "meta-models/Muse-Spark-Open-816B-A42B")
     );
 
     private final ObjectMapper objectMapper;
@@ -64,7 +74,7 @@ public class IntakeSchemaValidator {
             throw new SchemaValidationException("LLM returned an empty response.");
         }
 
-        String cleaned = stripCodeFences(rawResponse.trim());
+        String cleaned = extractJsonObject(stripCodeFences(rawResponse.trim()));
         JsonNode root;
         try {
             root = objectMapper.readTree(cleaned);
@@ -172,10 +182,10 @@ public class IntakeSchemaValidator {
     }
 
     private long requireLongInRange(JsonNode node, String field, int index, long min, long max) {
-        if (!node.has(field) || !node.get(field).isNumber()) {
+        if (!node.has(field)) {
             throw new SchemaValidationException("Line " + index + " missing numeric field '" + field + "'.");
         }
-        long value = node.get(field).asLong();
+        long value = parseWholeNumber(node.get(field), field, index);
         if (value < min || value > max) {
             throw new SchemaValidationException("Line " + index + " field '" + field + "' out of range [" + min + ", " + max + "].");
         }
@@ -183,14 +193,25 @@ public class IntakeSchemaValidator {
     }
 
     private int requireIntInRange(JsonNode node, String field, int index, int min, int max) {
-        if (!node.has(field) || !node.get(field).isNumber()) {
-            throw new SchemaValidationException("Line " + index + " missing numeric field '" + field + "'.");
-        }
-        long value = node.get(field).asLong();
-        if (value < min || value > max) {
-            throw new SchemaValidationException("Line " + index + " field '" + field + "' out of range [" + min + ", " + max + "].");
-        }
+        long value = requireLongInRange(node, field, index, min, max);
         return (int) value;
+    }
+
+    private static long parseWholeNumber(JsonNode valNode, String field, int index) {
+        if (valNode.isNumber()) {
+            return valNode.asLong();
+        }
+        if (valNode.isTextual()) {
+            String normalized = valNode.asText().trim().replace(",", "").replace("_", "");
+            if (normalized.matches("-?\\d+")) {
+                try {
+                    return Long.parseLong(normalized);
+                } catch (NumberFormatException ignored) {
+                    // fall through to validation error
+                }
+            }
+        }
+        throw new SchemaValidationException("Line " + index + " field '" + field + "' must be an integer.");
     }
 
     private <E extends Enum<E>> E requireEnum(JsonNode node, String field, Class<E> enumType, int index) {
@@ -209,6 +230,15 @@ public class IntakeSchemaValidator {
             if (firstNewline > 0 && lastFence > firstNewline) {
                 return text.substring(firstNewline + 1, lastFence).trim();
             }
+        }
+        return text;
+    }
+
+    private static String extractJsonObject(String text) {
+        int start = text.indexOf('{');
+        int end = text.lastIndexOf('}');
+        if (start >= 0 && end > start) {
+            return text.substring(start, end + 1);
         }
         return text;
     }
