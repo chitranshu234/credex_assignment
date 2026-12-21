@@ -14,3 +14,18 @@
 - Waiting on external API credentials (`LLM_API_KEY`, hosted Postgres connection string, `RESEND_API_KEY`) and real user interviews before testing live LLM intake end-to-end and deploying publicly.
 **Tomorrow:**
 - Wire hosted Postgres (Neon/Supabase) and live LLM API key, test adversarial plain-English prompts against `PlainEnglishIntakeService` (logging real failures/fixes in `PROMPTS.md`), and conduct/schedule the first real customer conversation.
+
+## Day 2 — 2026-12-21
+**Hours worked:** 2.5
+**Shipped today:**
+- Added optional root `.env` import (`spring.config.import`) in `application.yml` so local runs don't require manual shell exports, and hardened `IntakeSchemaValidator` against prose-wrapped JSON payloads, comma-formatted quoted integer strings, and expanded model aliases (`llama-3.3-70b`, `deepseek-r1`, `claude-3.7-sonnet`).
+- Added context-window fit validation (`m.contextWindowTokens() >= requiredContextTokens`) and official long-context pricing cliffs in `CostEngineService` (Claude Haiku 5.5 5x jump above 100k tokens; OpenAI GPT-6 2x input / 1.5x output above 272k tokens).
+- Added one-click scenario presets (`Support + Tagger`, `Code Agent`, `Lean Stack (<$50)`) in `WorkloadBuilder.tsx` and a **Copy Markdown** report summary button in `ResultsView.tsx`.
+- Expanded automated test suite from 17 to 21 passing tests (17 Maven + 4 Vitest).
+**Learned:**
+- Writing the 150k-token Haiku long-context test caught a real ranking detail: because `ministral-3-3b` ($0.10/$0.10, 256k window) has cheaper output pricing than `gemini-2.5-flash-lite` ($0.10/$0.40), `ministral-3-3b` beats it on pure classification tasks between 100k and 256k tokens while Haiku 5.5 jumps 5x to $0.50/$2.50.
+- Running `mvn spring-boot:run` without `-Dspring-boot.run.profiles=local` fails immediately on machines without Postgres (`Connection to localhost:5432 refused`), confirming our onboarding docs need the `-Dspring-boot.run.profiles=local` note front and center.
+**Stuck on:**
+- Still waiting on hosted Postgres (Neon/Supabase), live `LLM_API_KEY`, `RESEND_API_KEY`, and scheduling the 3 required customer interviews.
+**Tomorrow:**
+- Wire live Postgres + LLM intake key + Resend key, test real end-to-end persistence and email delivery, and start recording real customer interview notes in `CUSTOMER_CONVERSATIONS.md`.

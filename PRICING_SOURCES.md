@@ -11,7 +11,7 @@ Every list rate, cache write/read rate, and batch discount in `ModelCatalogServi
 - Prompt caching (`gpt-6.1-terra`): write (30m) $1.25 / read $0.05 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-20
 - `gpt-6-luna`: input $0.10 / output $0.50 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-20
 - Prompt caching (`gpt-6-luna`): write (30m) $0.125 / read $0.01 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-20
-- Batch API: 50% off standard input, output, and cached rates (24-hour completion window, short-context tier < 272K tokens) — https://developers.openai.com/api/docs/pricing — checked 2026-12-20
+- Batch API: 50% off standard input, output, and cached rates (24-hour completion window, short-context tier < 272K tokens; prompts > 272K input tokens use 2x input/cache and 1.5x output rates) — https://developers.openai.com/api/docs/pricing — checked 2026-12-20
 
 ## Anthropic
 - `claude-fable-5-2`: input $8.00 / output $40.00 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-20
@@ -20,7 +20,7 @@ Every list rate, cache write/read rate, and batch discount in `ModelCatalogServi
 - Prompt caching (`claude-opus-5-5`): write (5m) $5.00 / read $0.20 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-20
 - `claude-sonnet-5-5`: input $2.00 / output $10.00 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-20
 - Prompt caching (`claude-sonnet-5-5`): write (5m) $2.50 / read $0.10 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-20
-- `claude-haiku-5-5` (prompts <= 100K tokens): input $0.10 / output $0.50 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-20
+- `claude-haiku-5-5` (prompts <= 100K tokens): input $0.10 / output $0.50 per 1M tokens (> 100K tokens: $0.50 / $2.50 input/output, $0.05 cache read) — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-20
 - Prompt caching (`claude-haiku-5-5`): write (5m) $0.125 / read $0.01 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-20
 - Message Batches API: flat 50% discount on standard token rates; stacks with prompt caching — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-20
 
