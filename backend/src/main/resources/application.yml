@@ -32,13 +32,14 @@ management:
         include: health,info
 
 tokentrim:
-  app-base-url: ${APP_BASE_URL:http://localhost:8080}
+  app-base-url: ${APP_BASE_URL:${RENDER_EXTERNAL_URL:http://localhost:8080}}
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}
   ai:
     enabled: ${AI_ENABLED:true}
     provider: ${LLM_PROVIDER:openai}
     api-key: ${LLM_API_KEY:}
     model: ${LLM_MODEL:gpt-6-luna}
+    base-url: ${LLM_BASE_URL:}
     daily-spend-cap-usd: ${LLM_DAILY_SPEND_CAP_USD:4.50}
     max-input-chars: ${LLM_MAX_INPUT_CHARS:2000}
     timeout-ms: ${LLM_TIMEOUT_MS:12000}

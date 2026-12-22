@@ -53,6 +53,7 @@ public class HttpLlmClient implements LlmClient {
     private LlmCompletionResult callOpenAi(AppProperties.AiConfig ai, String systemPrompt, String userDescription, int timeoutMs) {
         try {
             String model = (ai.model() == null || ai.model().isBlank()) ? "gpt-6-luna" : ai.model();
+            String endpoint = resolveOpenAiEndpoint(ai.baseUrl());
             Map<String, Object> body = Map.of(
                     "model", model,
                     "temperature", 0.1,
@@ -65,7 +66,7 @@ public class HttpLlmClient implements LlmClient {
             );
             String json = objectMapper.writeValueAsString(body);
             HttpRequest req = HttpRequest.newBuilder()
-                    .uri(URI.create("https://api.openai.com/v1/chat/completions"))
+                    .uri(URI.create(endpoint))
                     .timeout(Duration.ofMillis(timeoutMs))
                     .header("Content-Type", "application/json")
                     .header("Authorization", "Bearer " + ai.apiKey())
@@ -171,5 +172,16 @@ public class HttpLlmClient implements LlmClient {
         BigDecimal out = BigDecimal.valueOf(outputTokens).divide(ONE_MILLION, MathContext.DECIMAL64)
                 .multiply(new BigDecimal("2.50"));
         return in.add(out).max(new BigDecimal("0.000500"));
+    }
+
+    static String resolveOpenAiEndpoint(String baseUrl) {
+        if (baseUrl == null || baseUrl.isBlank()) {
+            return "https://api.openai.com/v1/chat/completions";
+        }
+        String trimmed = baseUrl.trim().replaceAll("/+$", "");
+        if (trimmed.endsWith("/chat/completions")) {
+            return trimmed;
+        }
+        return trimmed + "/chat/completions";
     }
 }

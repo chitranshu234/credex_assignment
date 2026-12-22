@@ -17,6 +17,7 @@ public record AppProperties(
             String provider,
             String apiKey,
             String model,
+            String baseUrl,
             BigDecimal dailySpendCapUsd,
             int maxInputChars,
             int timeoutMs
