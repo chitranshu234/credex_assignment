@@ -26,10 +26,10 @@ flowchart LR
 
 ## Data Flow: Plain-English Input to Final Report
 
-1. **Optional Plain-English Extraction (`/api/intake/parse`)**:
-   - The user enters a free-text description (max 2,000 chars) or clicks a sample workload.
-   - `IpRateLimiterService` (15 req/hr/IP) and `DailySpendTrackerService` (hard cap at `$4.50/day < $5/day`) verify budget before any external call.
-   - `HttpLlmClient` calls the configured LLM (`temperature=0.1`, JSON response mode, `12s` timeout).
+1. **Optional Plain-English Extraction (`/api/intake/parse`) or Usage CSV Import (`usageCsvImport.ts`)**:
+   - The user can enter a free-text description (max 2,000 chars), click a sample/preset, or upload an OpenAI/Anthropic console usage CSV (**Import CSV** / **Sample CSV**) directly in the browser without calling an LLM.
+   - When using plain-English AI intake, `IpRateLimiterService` (15 req/hr/IP) and `DailySpendTrackerService` (hard cap at `$4.50/day < $5/day`) verify budget before any external call.
+   - `HttpLlmClient` calls the configured LLM (`temperature=0.1`, JSON response mode, `12s` timeout, optional `LLM_BASE_URL` gateway override).
    - `IntakeSchemaValidator` strips optional markdown fences, validates JSON structure, resolves legacy model aliases (`gpt-4o` -> `gpt-6.2-sol`), enforces numeric bounds, and returns structured `IntakeLineSuggestion[]` with explicit `inferredFields`.
    - If AI is off, timed out, rate-limited, over daily budget, or fails validation, the backend returns `fallbackUsed: true` with a clear status message and the UI smoothly directs focus to the manual builder.
 2. **Human Review & Persistence**:

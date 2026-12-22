@@ -1,6 +1,6 @@
 # Automated Test Suite (`TESTS.md`)
 
-Total automated tests: **21 passing tests** (17 Spring Boot / JUnit 5 backend tests + 4 Vitest / React Testing Library frontend tests).
+Total automated tests: **29 passing tests** (21 Spring Boot / JUnit 5 backend tests + 8 Vitest / React Testing Library frontend tests).
 
 ## How to Run All Tests
 
@@ -43,10 +43,24 @@ npm run test
 ### 3. Abuse Protection, Fallback & Shareable Report Integration Tests — `backend/src/test/java/com/meterline/tokentrim/IntakeAndReportIntegrationTest.java` (3 tests)
 15. `aiDisabledTriggersGracefulManualFallback` — Verifies `PlainEnglishIntakeService` gracefully falls back to manual form instructions when AI is turned off.
 16. `dailySpendCapHardStopsBeforeExceedingFiveDollars` — Exhausts `DailySpendTrackerService` reservations against the `$4.50/day` hard cap (`225 * $0.02`) and verifies subsequent calls are blocked well below `$5/day`.
-17. `publicShareReportStripsLeadEmailAndCompanyAndRendersOgPng` — Runs full `POST /api/reports` -> `POST /api/leads` -> `GET /api/reports/{slug}` -> `GET /og/{slug}.png` against Flyway + JPA, confirming email/company are absent from public JSON and `/og/{slug}.png` renders a valid PNG (`0x89 0x50 0x4E 0x47`).
+17. `publicShareReportStripsLeadEmailAndCompanyAndRendersOgPng` — Runs full `POST /api/reports` -> `POST /api/leads` -> `GET /api/reports/{slug}` -> `GET /og/{slug}.png` -> `GET /r/{slug}` against Flyway + JPA, confirming email/company are absent from public JSON, `/og/{slug}.png` renders a valid PNG (`0x89 0x50 0x4E 0x47`), and `/r/{slug}` injects `og:image` + `twitter:card` meta tags.
 
-### 4. Frontend Component & Persistence Tests — `frontend/src/App.test.tsx` (4 tests)
-18. `renders hero, plain-English intake, and workload builder with 6 providers` — Verifies core intake and calculation controls render accessibly without login.
-19. `persists workload edits in localStorage across reload` — Verifies workload edits persist cleanly in `localStorage` across component unmount/remount.
-20. `switches to Model Rates tab and displays verified 6-provider pricing table` — Verifies switching workspace tabs renders the verified 6-provider rate card table.
-21. `loads the Lean Stack (<$50) preset into the workload builder` — Verifies quick preset selection swaps workload lines cleanly into the builder.
+### 4. Cloud Postgres & Abuse Rate Limiter Tests (4 tests)
+- **`backend/src/test/java/com/meterline/tokentrim/config/PostgresUrlEnvironmentPostProcessorTest.java` (3 tests)**
+  18. `convertsPostgresSchemeAndDecodesCredentials` — Verifies `postgres://` URIs (e.g. Neon) rewrite cleanly to `jdbc:postgresql://` while decoding URL-encoded credentials.
+  19. `convertsPostgresqlSchemeWithoutExplicitPort` — Verifies `postgresql://` URIs (e.g. Render/Supabase) without ports rewrite cleanly to JDBC properties.
+  20. `leavesJdbcAndH2UrlsUntouched` — Verifies standard `jdbc:postgresql://` and CI `jdbc:h2:` URLs pass through unchanged.
+- **`backend/src/test/java/com/meterline/tokentrim/security/IpRateLimiterServiceTest.java` (1 test)**
+  21. `enforcesHourlyCapAndRecoversAfterWindowExpires` — Verifies sliding-window enforcement at 15 req/hr/IP, IP isolation, and automatic recovery after window expiry.
+
+### 5. Frontend Usage CSV Importer & Component Tests (8 tests)
+- **`frontend/src/utils/usageCsvImport.test.ts` (3 tests)**
+  22. `imports OpenAI-style sample CSV, scales multi-day window to 30 days, and infers cache share` — Verifies multi-day OpenAI CSV scaling to 30-day volume, legacy model mapping, and cache prefix percentage derivation.
+  23. `handles Anthropic CSV without request counts and respects quoted fields and batch rows` — Verifies quoted Anthropic usage CSVs, request-count estimation when omitted, and batch ratio inference.
+  24. `rejects malformed CSVs lacking a model column cleanly` — Verifies missing schema headers produce clear validation errors.
+- **`frontend/src/App.test.tsx` (5 tests)**
+  25. `renders hero, plain-English intake, and workload builder with 6 providers` — Verifies core intake and calculation controls render accessibly without login.
+  26. `persists workload edits in localStorage across reload` — Verifies workload edits persist cleanly in `localStorage` across component unmount/remount.
+  27. `switches to Model Rates tab and displays verified 6-provider pricing table` — Verifies switching workspace tabs renders the verified 6-provider rate card table.
+  28. `loads the Lean Stack (<$50) preset into the workload builder` — Verifies quick preset selection swaps workload lines cleanly into the builder.
+  29. `imports sample usage CSV into reviewed workload lines` — Verifies clicking **Sample CSV** populates reviewed workload lines and displays import feedback.

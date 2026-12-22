@@ -26,11 +26,11 @@ Copy-Item .env.example .env
 ```
 
 Required / optional environment variables:
-- `DATABASE_URL` — JDBC Postgres URL (`jdbc:postgresql://localhost:5432/tokentrim`)
-- `DATABASE_USERNAME` / `DATABASE_PASSWORD` — Postgres credentials
-- `APP_BASE_URL` — Public base URL used for share links & OG image URLs (e.g., `http://localhost:8080`)
-- `AI_ENABLED` (`true`/`false`) — Toggle plain-English LLM intake (app works 100% manually if `false`)
-- `LLM_PROVIDER` (`openai` | `gemini` | `anthropic`), `LLM_API_KEY`, `LLM_MODEL`
+- `DATABASE_URL` — JDBC Postgres URL (`jdbc:postgresql://localhost:5432/tokentrim`) or cloud `postgres://` / `postgresql://` URI (auto-normalized at boot by `PostgresUrlEnvironmentPostProcessor`)
+- `DATABASE_USERNAME` / `DATABASE_PASSWORD` — Postgres credentials (auto-extracted if embedded in `DATABASE_URL`)
+- `APP_BASE_URL` — Public base URL used for share links & OG image URLs (defaults to `RENDER_EXTERNAL_URL` or `http://localhost:8080`)
+- `AI_ENABLED` (`true`/`false`) — Toggle plain-English LLM intake (app works 100% manually if `false`; **Import CSV** also populates workloads deterministically from OpenAI/Anthropic billing exports)
+- `LLM_PROVIDER` (`openai` | `gemini` | `anthropic`), `LLM_API_KEY`, `LLM_MODEL`, optional `LLM_BASE_URL` (for OpenAI-compatible gateways)
 - `LLM_DAILY_SPEND_CAP_USD` — Hard daily spend cap on server LLM key (default `4.50`)
 - `RESEND_API_KEY`, `EMAIL_FROM` — Optional transactional email delivery via Resend
 
@@ -52,7 +52,7 @@ npm run dev
 ```
 
 ### 3. Deploy
-A multi-stage `Dockerfile` is included at the repo root that compiles the React/Tailwind bundle into `backend/src/main/resources/static` and packages the Spring Boot JAR so `/`, `/r/{slug}` (with server-injected OG/Twitter meta tags), `/og/{slug}.png`, and `/api/*` run seamlessly on Render, Fly.io, or Railway backed by Neon/Supabase Postgres. Alternatively, deploy `frontend/` to Vercel (`VITE_API_BASE_URL` pointing to the Spring Boot host) and `backend/` via Docker.
+A multi-stage `Dockerfile` (with `fontconfig` + `ttf-dejavu` for Java2D Open Graph PNG rendering) and `render.yaml` Blueprint are included at the repo root. They compile the React/Tailwind bundle into `backend/src/main/resources/static` and package the Spring Boot JAR so `/`, `/r/{slug}` (with server-injected OG/Twitter meta tags), `/og/{slug}.png`, and `/api/*` run seamlessly on Render, Fly.io, or Railway backed by Neon/Supabase Postgres. Alternatively, deploy `frontend/` to Vercel (`VITE_API_BASE_URL` pointing to the Spring Boot host) and `backend/` via Docker.
 
 ## Decisions (5 Architectural Trade-Offs)
 

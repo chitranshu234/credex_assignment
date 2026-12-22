@@ -29,3 +29,17 @@
 - Still waiting on hosted Postgres (Neon/Supabase), live `LLM_API_KEY`, `RESEND_API_KEY`, and scheduling the 3 required customer interviews.
 **Tomorrow:**
 - Wire live Postgres + LLM intake key + Resend key, test real end-to-end persistence and email delivery, and start recording real customer interview notes in `CUSTOMER_CONVERSATIONS.md`.
+
+## Day 3 — 2026-12-22
+**Hours worked:** 3
+**Shipped today:**
+- Hardened cloud deployment and Postgres compatibility: added `PostgresUrlEnvironmentPostProcessor` (registered via `META-INF/spring.factories`) so `postgres://` and `postgresql://` URIs from Neon/Render/Supabase normalize cleanly to JDBC, added Alpine `fontconfig` + `ttf-dejavu` packages in `Dockerfile` so Java2D `/og/{slug}.png` rendering works headless in Linux containers, improved `/r/{slug}` HTML meta tag injection for minified Vite builds, added `render.yaml`, and added optional `LLM_BASE_URL` support in `HttpLlmClient`.
+- Built deterministic **OpenAI / Anthropic Console Usage CSV Import** (`frontend/src/utils/usageCsvImport.ts` + **Import CSV** / **Sample CSV** actions in `WorkloadBuilder.tsx`), automatically detecting legacy model aliases, scaling partial multi-day exports to 30-day monthly rates, deriving cached-prefix ratios, and marking inferred fields for user review before calculation.
+- Added 8 new tests across backend and frontend (`PostgresUrlEnvironmentPostProcessorTest`, `IpRateLimiterServiceTest`, `/r/{slug}` OG HTML assertion in `IntakeAndReportIntegrationTest`, `usageCsvImport.test.ts`, and `App.test.tsx`), bringing the verified suite from 21 to 29 passing tests.
+**Learned:**
+- Inspecting the Alpine runtime stage in `Dockerfile` ahead of deployment caught a latent production crash: `eclipse-temurin:21-jre-alpine` omits `fontconfig` and system TTF fonts by default, which causes `Graphics2D.drawString(...)` in `OgImageService` to fail on Linux unless `fontconfig` and `ttf-dejavu` are installed.
+- Anthropic console CSV exports commonly omit per-row request counts and report `message_batches` separately from synchronous traffic, so a production CSV importer has to handle both explicit `n_requests` (OpenAI) and token-only exports (estimating ~1,500 in/req while tagging `"Inferred"` badges cleanly).
+**Stuck on:**
+- Deployment on Render/Neon, live `LLM_API_KEY` / `RESEND_API_KEY` verification, Lighthouse mobile scoring, and recording all 3 real user interviews remain pending external credentials and scheduled calls before the December 24 deadline.
+**Tomorrow:**
+- Deploy live URL on Render + Neon Postgres, verify live AI intake + Resend email delivery end to end, incorporate feedback from real customer conversations into `CUSTOMER_CONVERSATIONS.md` + product polish, run mobile Lighthouse audit (>=85 Perf, >=90 A11y/Best Practices), and capture screenshots + demo video.
