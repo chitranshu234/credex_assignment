@@ -15,6 +15,7 @@ COPY --from=frontend-builder /app/frontend/dist ./src/main/resources/static
 RUN mvn -B package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
+RUN apk add --no-cache fontconfig ttf-dejavu
 WORKDIR /app
 COPY --from=backend-builder /app/backend/target/tokentrim-backend-*.jar app.jar
 EXPOSE 8080

@@ -6,6 +6,8 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -22,6 +24,9 @@ import org.springframework.web.util.HtmlUtils;
  */
 @RestController
 public class SharePageController {
+
+    private static final Pattern TITLE_TAG = Pattern.compile("<title>.*?</title>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+    private static final Pattern HEAD_CLOSE_TAG = Pattern.compile("</head>", Pattern.CASE_INSENSITIVE);
 
     private final ReportService reportService;
     private final OgImageService ogImageService;
@@ -44,7 +49,7 @@ public class SharePageController {
                 .body(png);
     }
 
-    @GetMapping(value = "/r/{slug}", produces = MediaType.TEXT_HTML_VALUE)
+    @GetMapping(value = {"/r/{slug}", "/r/{slug}/"}, produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> getShareHtml(@PathVariable String slug) throws IOException {
         Optional<PublicReportResponse> reportOpt = reportService.getPublicReport(slug);
         String baseHtml = loadStaticIndexHtml();
@@ -84,9 +89,10 @@ public class SharePageController {
                 """.formatted(title, description, ogUrl, ogImage, title, description, ogImage);
 
         if (baseHtml != null) {
-            String enriched = baseHtml
-                    .replaceAll("<title>.*?</title>", "<title>" + title + "</title>")
-                    .replace("</head>", metaTags + "\n</head>");
+            String replacedTitle = TITLE_TAG.matcher(baseHtml)
+                    .replaceFirst(Matcher.quoteReplacement("<title>" + title + "</title>"));
+            String enriched = HEAD_CLOSE_TAG.matcher(replacedTitle)
+                    .replaceFirst(Matcher.quoteReplacement(metaTags + "\n</head>"));
             return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(enriched);
         }
 

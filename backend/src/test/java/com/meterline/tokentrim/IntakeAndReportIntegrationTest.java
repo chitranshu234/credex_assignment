@@ -133,5 +133,14 @@ class IntakeAndReportIntegrationTest {
         assertEquals((byte) 0x50, pngBytes[1]);
         assertEquals((byte) 0x4E, pngBytes[2]);
         assertEquals((byte) 0x47, pngBytes[3]);
+
+        MvcResult shareHtmlResult = mockMvc.perform(get("/r/" + slug))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
+                .andReturn();
+        String shareHtml = shareHtmlResult.getResponse().getContentAsString();
+        assertTrue(shareHtml.contains("property=\"og:image\""), "Share page must include og:image meta tag");
+        assertTrue(shareHtml.contains("/og/" + slug + ".png"), "og:image must target rendered PNG endpoint");
+        assertTrue(shareHtml.contains("name=\"twitter:card\""), "Share page must include Twitter card meta tag");
     }
 }
