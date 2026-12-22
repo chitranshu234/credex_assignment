@@ -1,5 +1,6 @@
-import React from "react";
-import { Plus, Trash2, Calculator, RotateCcw, Loader2 } from "lucide-react";
+import React, { useRef, useState } from "react";
+import { Plus, Trash2, Calculator, RotateCcw, Loader2, Upload, FileSpreadsheet } from "lucide-react";
+import { parseUsageCsv, SAMPLE_USAGE_CSV } from "../utils/usageCsvImport";
 import type {
   CatalogResponse,
   ProviderId,
@@ -23,9 +24,9 @@ function InferredBadge({ show }: { show: boolean }) {
   return (
     <span
       className="ml-1.5 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900"
-      title="Estimated by AI intake — please verify before calculating"
+      title="Estimated from AI intake or usage CSV — please review before calculating"
     >
-      AI inferred
+      Inferred
     </span>
   );
 }
@@ -73,6 +74,37 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
   onCalculate,
   onResetDefaults
 }) => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [csvFeedback, setCsvFeedback] = useState<{ kind: "success" | "error"; text: string } | null>(null);
+
+  function applyCsvText(csvText: string) {
+    try {
+      const summary = parseUsageCsv(csvText, catalog.models);
+      onChangeLines(summary.lines);
+      const scaleNote =
+        summary.scaledToMonthly && summary.observedDays
+          ? ` (${summary.observedDays}-day export scaled to 30 days)`
+          : "";
+      const warnNote = summary.warnings.length > 0 ? ` ${summary.warnings.join(" ")}` : "";
+      setCsvFeedback({
+        kind: "success",
+        text: `Imported ${summary.lines.length} workload line(s) from ${summary.sourceFormat.toUpperCase()} CSV${scaleNote}. Review inferred fields before calculating.${warnNote}`
+      });
+    } catch (err) {
+      setCsvFeedback({
+        kind: "error",
+        text: err instanceof Error ? err.message : "Could not parse uploaded usage CSV."
+      });
+    }
+  }
+
+  async function handleCsvFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const text = await file.text();
+    applyCsvText(text);
+    e.target.value = "";
+  }
   function updateLine(index: number, patch: Partial<WorkloadLineDraft>, clearField?: string) {
     const updated = lines.map((line, idx) => {
       if (idx !== index) return line;
@@ -163,6 +195,32 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
           >
             Lean Stack (&lt;$50)
           </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            aria-label="Upload OpenAI or Anthropic usage CSV"
+            onChange={handleCsvFileChange}
+            className="sr-only"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/15 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-50"
+            title="Import OpenAI or Anthropic console usage CSV"
+          >
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+            Import CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => applyCsvText(SAMPLE_USAGE_CSV)}
+            className="inline-flex items-center gap-1 rounded-full border border-emerald-900/15 bg-white px-3 py-1.5 text-xs font-medium text-emerald-900 hover:bg-emerald-50"
+            title="Load a sample OpenAI/Anthropic billing CSV"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+            Sample CSV
+          </button>
           <button
             type="button"
             onClick={addLine}
@@ -174,6 +232,19 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
           </button>
         </div>
       </div>
+
+      {csvFeedback && (
+        <div
+          role={csvFeedback.kind === "error" ? "alert" : "status"}
+          className={`mt-3 rounded-xl border px-3.5 py-2 text-xs ${
+            csvFeedback.kind === "error"
+              ? "border-rose-300 bg-rose-50 text-rose-900"
+              : "border-emerald-300 bg-emerald-50 text-emerald-950"
+          }`}
+        >
+          {csvFeedback.text}
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         {lines.map((line, index) => {
@@ -203,7 +274,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
                   />
                   {hasInferred && (
                     <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-900">
-                      {line.inferredFields.length} AI-inferred field(s)
+                      {line.inferredFields.length} inferred field(s)
                     </span>
                   )}
                 </div>

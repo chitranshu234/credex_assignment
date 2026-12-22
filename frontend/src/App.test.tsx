@@ -45,4 +45,13 @@ describe("TokenTrim App", () => {
     const labelInput = (await screen.findByLabelText(/Workload 1 label/i)) as HTMLInputElement;
     expect(labelInput.value).toBe("Lean Ticket Classifier");
   });
+
+  it("imports sample usage CSV into reviewed workload lines", async () => {
+    render(<App />);
+    const sampleCsvBtn = await screen.findByRole("button", { name: /Sample CSV/i });
+    fireEvent.click(sampleCsvBtn);
+    expect(await screen.findByText(/Imported 2 workload line\(s\) from OPENAI CSV/i)).toBeInTheDocument();
+    const labelInput = (await screen.findByLabelText(/Workload 1 label/i)) as HTMLInputElement;
+    expect(labelInput.value).toMatch(/GPT-6\.2 Sol/i);
+  });
 });
