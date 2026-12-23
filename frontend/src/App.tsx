@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Calculator, Database, LineChart } from "lucide-react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowLeft, ArrowRight, Calculator, CopyCheck, Database, LineChart } from "lucide-react";
 import { apiClient } from "./api/client";
 import { FALLBACK_CATALOG } from "./data/fallbackCatalog";
 import { BrandMark, SkyBackdrop } from "./components/SkyBackdrop";
@@ -104,7 +104,7 @@ export function App() {
     }
   }, [lines]);
 
-  // Subtle orbit parallax and stage tilt straightening on scroll
+  // Subtle orbit parallax and stage tilt straightening on scroll (reads batched before writes)
   useEffect(() => {
     const reduced =
       typeof window !== "undefined" &&
@@ -114,19 +114,20 @@ export function App() {
     const update = () => {
       raf = 0;
       const root = rootRef.current;
+      const stage = stageRef.current;
       const y = window.scrollY || 0;
-      setScrolled(y > 8);
+      const vh = window.innerHeight || 800;
+      const stageTop = stage && !reduced ? stage.getBoundingClientRect().top : 0;
+
+      setScrolled((prev) => (prev === (y > 8) ? prev : y > 8));
       if (root && !reduced) {
         root.style.setProperty("--tt-sy", String(y));
       }
-      const stage = stageRef.current;
       if (stage) {
         if (reduced) {
           stage.style.setProperty("--t", "0");
         } else {
-          const vh = window.innerHeight || 800;
-          const top = stage.getBoundingClientRect().top;
-          const tilt = Math.min(1, Math.max(0, (top - vh * 0.16) / (vh * 0.72)));
+          const tilt = Math.min(1, Math.max(0, (stageTop - vh * 0.16) / (vh * 0.72)));
           stage.style.setProperty("--t", tilt.toFixed(4));
         }
       }
@@ -135,7 +136,7 @@ export function App() {
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
-    update();
+    raf = requestAnimationFrame(update);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
@@ -145,16 +146,30 @@ export function App() {
     };
   }, []);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
+    let raf = 0;
     const measure = () => {
       const activeBtn = tabsRef.current?.querySelector('[aria-selected="true"]') as HTMLElement | null;
       if (activeBtn) {
-        setPill({ left: activeBtn.offsetLeft, width: activeBtn.offsetWidth });
+        const nextLeft = activeBtn.offsetLeft;
+        const nextWidth = activeBtn.offsetWidth;
+        setPill((prev) =>
+          prev.left === nextLeft && prev.width === nextWidth
+            ? prev
+            : { left: nextLeft, width: nextWidth }
+        );
       }
     };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    raf = requestAnimationFrame(measure);
+    const onResize = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(measure);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
+    };
   }, [activeTab, summary]);
 
   useEffect(() => {
@@ -298,10 +313,63 @@ export function App() {
     setActiveTab("builder");
   }
 
+  function cloneSharedReportToCalculator() {
+    if (!savedReport?.workload?.lines?.length) {
+      returnToCalculator();
+      return;
+    }
+    const clonedLines: WorkloadLineDraft[] = savedReport.workload.lines.map((item, idx) => {
+      const matchedModel = catalog.models.find((m) => m.id === item.modelId);
+      return {
+        id: `cloned-${savedReport.slug}-${idx}`,
+        label: item.label,
+        provider: matchedModel?.provider ?? "OPENAI",
+        modelId: item.modelId,
+        requestsPerMonth: item.requestsPerMonth,
+        avgInputTokens: item.avgInputTokens,
+        avgOutputTokens: item.avgOutputTokens,
+        taskType: item.taskType,
+        qualityRequirement: item.qualityRequirement,
+        repeatedPrefixSharePct: item.repeatedPrefixSharePct,
+        batchableSharePct: item.batchableSharePct,
+        inferredFields: []
+      };
+    });
+    const sourceSlug = savedReport.slug;
+    window.history.pushState({}, "", "/");
+    setShareSlug(null);
+    setSavedReport(null);
+    setSummary(null);
+    setLines(clonedLines);
+    setActiveTab("builder");
+    setIntakeBanner({
+      kind: "info",
+      text: `Cloned ${clonedLines.length} workload line(s) from shared report /r/${sourceSlug}. Edit any values and click Calculate savings breakdown.`
+    });
+  }
+
+  function handleTabKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const order: WorkspaceTab[] = ["builder", "results", "catalog"];
+    const idx = order.indexOf(activeTab);
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setActiveTab(order[(idx + 1) % order.length]);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setActiveTab(order[(idx - 1 + order.length) % order.length]);
+    }
+  }
+
   const badgeStops = ["Plain English", "Deterministic Math", "Verified Savings"];
 
   return (
     <div ref={rootRef} className="tt-root">
+      <a
+        href="#workspace"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-emerald-950 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
+      >
+        Skip to calculator
+      </a>
       <SkyBackdrop />
 
       {/* Sticky glass nav */}
@@ -375,14 +443,14 @@ export function App() {
         </div>
       </nav>
 
-      {/* Hero + vertical rails */}
-      <header className="relative">
-        <div className="tt-rails" aria-hidden="true">
-          <i />
-          <i />
-        </div>
+      {/* Hero header */}
+      {!shareSlug && (
+        <header className="relative">
+          <div className="tt-rails" aria-hidden="true">
+            <i />
+            <i />
+          </div>
 
-        {!shareSlug && (
           <div className="relative z-10 mx-auto max-w-4xl px-4 pb-10 pt-10 text-center sm:px-6 sm:pt-14">
             <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-emerald-900/12 bg-white/65 px-4 py-1.5 text-xs font-medium text-emerald-950 backdrop-blur-sm">
               {badgeStops.map((stop, idx) => (
@@ -397,7 +465,7 @@ export function App() {
               Cut your LLM API bill without hurting output quality.
             </h1>
 
-            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-emerald-900/85">
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-emerald-900">
               Describe your workload or enter token counts to uncover benchmark-matched downgrades, routing, caching,
               and batch savings in 60 seconds without signing up.
             </p>
@@ -419,7 +487,14 @@ export function App() {
               </a>
             </div>
           </div>
-        )}
+        </header>
+      )}
+
+      <main id="main-content" className="relative">
+        <div className="tt-rails" aria-hidden="true">
+          <i />
+          <i />
+        </div>
 
         {/* Interactive frosted-glass product stage */}
         <div id="workspace" className="tt-stage mx-auto max-w-5xl px-4 pb-6 pt-2 sm:px-6">
@@ -434,15 +509,24 @@ export function App() {
               </div>
 
               {!shareSlug && (
-                <div ref={tabsRef} role="tablist" aria-label="Workspace views" className="tt-tab-rail">
+                <div
+                  ref={tabsRef}
+                  role="tablist"
+                  aria-label="Workspace views"
+                  onKeyDown={handleTabKeyDown}
+                  className="tt-tab-rail"
+                >
                   <i className="tt-tab-pill" style={{ left: pill.left, width: pill.width }} aria-hidden="true" />
                   <button
+                    id="tab-builder"
                     type="button"
                     role="tab"
                     aria-selected={activeTab === "builder"}
+                    aria-controls="workspace-panel"
+                    tabIndex={activeTab === "builder" ? 0 : -1}
                     onClick={() => setActiveTab("builder")}
                     className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                      activeTab === "builder" ? "text-emerald-950" : "text-emerald-900/75 hover:text-emerald-950"
+                      activeTab === "builder" ? "text-emerald-950" : "text-emerald-900 hover:text-emerald-950"
                     }`}
                   >
                     <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
@@ -450,30 +534,36 @@ export function App() {
                   </button>
 
                   <button
+                    id="tab-results"
                     type="button"
                     role="tab"
                     aria-selected={activeTab === "results"}
+                    aria-controls="workspace-panel"
+                    tabIndex={activeTab === "results" ? 0 : -1}
                     onClick={() => setActiveTab("results")}
                     className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                      activeTab === "results" ? "text-emerald-950" : "text-emerald-900/75 hover:text-emerald-950"
+                      activeTab === "results" ? "text-emerald-950" : "text-emerald-900 hover:text-emerald-950"
                     }`}
                   >
                     <LineChart className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Audit Results</span>
                     {summary && (
-                      <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900 tabular-nums">
+                      <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-950 tabular-nums">
                         -{formatUsd(summary.totalDirectMonthlySavingsUsd)}
                       </span>
                     )}
                   </button>
 
                   <button
+                    id="tab-catalog"
                     type="button"
                     role="tab"
                     aria-selected={activeTab === "catalog"}
+                    aria-controls="workspace-panel"
+                    tabIndex={activeTab === "catalog" ? 0 : -1}
                     onClick={() => setActiveTab("catalog")}
                     className={`relative z-10 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                      activeTab === "catalog" ? "text-emerald-950" : "text-emerald-900/75 hover:text-emerald-950"
+                      activeTab === "catalog" ? "text-emerald-950" : "text-emerald-900 hover:text-emerald-950"
                     }`}
                   >
                     <Database className="h-3.5 w-3.5" aria-hidden="true" />
@@ -482,7 +572,7 @@ export function App() {
                 </div>
               )}
 
-              <div className="hidden items-center gap-2 text-xs text-emerald-900/80 sm:flex">
+              <div className="hidden items-center gap-2 text-xs text-emerald-900 sm:flex">
                 <span className="inline-flex items-center rounded-full bg-emerald-900/5 px-2.5 py-1 font-medium">
                   6 Providers · Zero login
                 </span>
@@ -490,17 +580,30 @@ export function App() {
             </div>
 
             {/* App workspace body */}
-            <div className="p-4 sm:p-6">
+            <div className="p-3.5 sm:p-6">
               {shareSlug ? (
                 <div className="space-y-5">
-                  <button
-                    type="button"
-                    onClick={returnToCalculator}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/15 bg-white px-3.5 py-1.5 text-xs font-medium text-emerald-950 hover:bg-emerald-50"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                    Run your own audit
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={returnToCalculator}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-emerald-900/15 bg-white px-3.5 py-1.5 text-xs font-medium text-emerald-950 hover:bg-emerald-50"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      Run your own audit
+                    </button>
+
+                    {savedReport && (
+                      <button
+                        type="button"
+                        onClick={cloneSharedReportToCalculator}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-emerald-950 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900"
+                      >
+                        <CopyCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                        Edit a copy in calculator
+                      </button>
+                    )}
+                  </div>
 
                   {sharedReportLoading && (
                     <div className="rounded-2xl border border-emerald-900/10 bg-white/80 p-8 text-center text-sm text-emerald-900">
@@ -525,7 +628,7 @@ export function App() {
                   )}
                 </div>
               ) : (
-                <>
+                <div id="workspace-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
                   {activeTab === "builder" && (
                     <div className="space-y-5">
                       <IntakePanel
@@ -589,14 +692,12 @@ export function App() {
                   )}
 
                   {activeTab === "catalog" && <CatalogTable catalog={catalog} />}
-                </>
+                </div>
               )}
             </div>
           </div>
         </div>
-      </header>
 
-      <main>
         {!shareSlug && <HowItWorks />}
         <FaqSection />
       </main>

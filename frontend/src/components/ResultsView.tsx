@@ -122,14 +122,22 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       <div className="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 p-5 text-white shadow-lg sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
               {isPublicView ? "Shared Audit Snapshot" : "Your Instant LLM Cost Audit"}
             </p>
-            <h2 id="results-heading" className="mt-1 text-xl font-semibold text-white sm:text-2xl">
-              {isAlreadyEfficient
-                ? "Your LLM stack is already lean"
-                : `You can save ${formatUsd(summary.totalDirectMonthlySavingsUsd)}/mo (${formatUsd(summary.totalDirectAnnualSavingsUsd)}/yr)`}
-            </h2>
+            {isPublicView ? (
+              <h1 id="results-heading" className="mt-1 text-xl font-semibold text-white sm:text-2xl">
+                {isAlreadyEfficient
+                  ? "Your LLM stack is already lean"
+                  : `You can save ${formatUsd(summary.totalDirectMonthlySavingsUsd)}/mo (${formatUsd(summary.totalDirectAnnualSavingsUsd)}/yr)`}
+              </h1>
+            ) : (
+              <h2 id="results-heading" className="mt-1 text-xl font-semibold text-white sm:text-2xl">
+                {isAlreadyEfficient
+                  ? "Your LLM stack is already lean"
+                  : `You can save ${formatUsd(summary.totalDirectMonthlySavingsUsd)}/mo (${formatUsd(summary.totalDirectAnnualSavingsUsd)}/yr)`}
+              </h2>
+            )}
           </div>
 
           {!isPublicView && (
@@ -207,8 +215,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         <p className="mt-4 text-sm text-emerald-50/90">{summary.headlineStatusMessage}</p>
 
         {savedReport && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/20 px-4 py-2.5 text-xs text-emerald-50 ring-1 ring-white/15">
-            <span className="truncate">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/25 px-3.5 py-2.5 text-xs text-emerald-50 ring-1 ring-white/15 sm:px-4">
+            <span className="min-w-0 break-all">
               Public report URL:{" "}
               <a href={`/r/${savedReport.slug}`} className="font-mono text-emerald-200 underline">
                 {window.location.origin}/r/{savedReport.slug}
@@ -296,7 +304,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         {summary.lineResults.map((line, idx) => (
           <article
             key={idx}
-            className="rounded-2xl border border-emerald-900/12 bg-white/80 p-5 shadow-sm"
+            className="rounded-2xl border border-emerald-900/12 bg-white/85 p-4 shadow-sm sm:p-5"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-emerald-900/10 pb-4">
               <div>
