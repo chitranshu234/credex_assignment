@@ -15,7 +15,7 @@ Describe your workload or enter token counts to uncover benchmark-matched downgr
 ## Social Proof Block *(Mocked — clearly labeled for launch mockup)*
 > **[MOCKED SOCIAL PROOF FOR LAUNCH PREVIEW]**
 > - *"Switched our nightly ticket tagging from Sonnet to Haiku + Batch API and saved \$2,140/month in one afternoon without changing a single prompt."* — **VP Engineering, Series A DevTools Co.** *(mocked)*
-> - *"Every calculator online told us caching would save 90%, ignoring our model swap. TokenTrim showed the real sequential math our CFO actually trusted."* — **Founding Engineer, Seed Support SaaS** *(mocked)*
+> - *"Every calculator online told us caching would save 90%, ignoring our model swap. Overspec showed the real sequential math our CFO actually trusted."* — **Founding Engineer, Seed Support SaaS** *(mocked)*
 > - **Mocked aggregate ticker**: *"Teams audited \$1.4M+ in annualized LLM spend across 6 providers."* *(mocked)*
 
 ## FAQ (5 Real Questions)
@@ -32,5 +32,5 @@ Describe your workload or enter token counts to uncover benchmark-matched downgr
 4. **Why do you ask for email only after showing results?**
    Engineers bounce immediately from gated calculators. You get the complete breakdown, per-line reasoning, and top 3 model alternatives anonymously; email is optional only to archive the report, get price-drop alerts, or request a Meterline capacity walkthrough.
 
-5. **Where do AI models run inside TokenTrim?**
+5. **Where do AI models run inside Overspec?**
    Only the optional plain-English parser calls an LLM—strictly validated against a JSON schema so you review every guessed token count before any math runs. All cost calculations and recommendations execute in deterministic server code.

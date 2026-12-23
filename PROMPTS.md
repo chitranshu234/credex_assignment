@@ -1,6 +1,6 @@
 # LLM Prompts & Schema (`PlainEnglishIntakeService`)
 
-**Boundary rule**: Plain-English intake is the **only** place in TokenTrim where an LLM is invoked. All token pricing, model downgrade selection, routing splits, caching math, and batch discounts run in deterministic Java code (`CostEngineService.java`).
+**Boundary rule**: Plain-English intake is the **only** place in Overspec where an LLM is invoked. All token pricing, model downgrade selection, routing splits, caching math, and batch discounts run in deterministic Java code (`CostEngineService.java`).
 
 ## System Prompt (Current Version — Day 1)
 

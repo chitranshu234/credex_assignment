@@ -1,6 +1,6 @@
-# TokenTrim by Meterline
+# Overspec by Meterline
 
-TokenTrim is a free, zero-login LLM API cost optimizer that turns plain-English workload descriptions or structured traffic inputs into a deterministic, benchmark-backed savings report across 6 providers. Built for engineering leads and startup founders whose monthly LLM bills have quietly scaled on unoptimized frontier models, it surfaces immediate model-downgrade, routing, prompt-caching, and batch-API savings and routes high-headroom teams to Meterline's 20% committed-capacity gateway.
+Overspec is a free, zero-login LLM API cost optimizer that turns plain-English workload descriptions or structured traffic inputs into a deterministic, benchmark-backed savings report across 6 providers. Built for engineering leads and startup founders whose monthly LLM bills have quietly scaled on unoptimized frontier models, it surfaces immediate model-downgrade, routing, prompt-caching, and batch-API savings and routes high-headroom teams to Meterline's 20% committed-capacity gateway.
 
 **Live Deployed URL:** `[Pending production deploy — planned Day 4/5]`  
 **Demo Video:** `[Pending walkthrough recording — planned Day 6]`

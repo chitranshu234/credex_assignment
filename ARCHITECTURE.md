@@ -1,4 +1,4 @@
-# TokenTrim Architecture (`ARCHITECTURE.md`)
+# Overspec Architecture (`ARCHITECTURE.md`)
 
 ## System Diagram
 
