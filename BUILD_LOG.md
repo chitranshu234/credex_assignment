@@ -43,3 +43,17 @@
 - Deployment on Render/Neon, live `LLM_API_KEY` / `RESEND_API_KEY` verification, Lighthouse mobile scoring, and recording all 3 real user interviews remain pending external credentials and scheduled calls before the December 24 deadline.
 **Tomorrow:**
 - Deploy live URL on Render + Neon Postgres, verify live AI intake + Resend email delivery end to end, incorporate feedback from real customer conversations into `CUSTOMER_CONVERSATIONS.md` + product polish, run mobile Lighthouse audit (>=85 Perf, >=90 A11y/Best Practices), and capture screenshots + demo video.
+
+## Day 4 — 2026-12-23
+**Hours worked:** 3
+**Shipped today:**
+- Ran local production Chrome mobile Lighthouse audits and resolved flagged accessibility and layout-reflow issues: added `frontend/public/favicon.svg` + theme metadata to clear console 404s, moved primary interactive panels under a proper `<main>` landmark with a skip link, linked `tablist`/`tabpanel` ARIA attributes with Left/Right keyboard navigation in `App.tsx`, fixed `CatalogTable` heading hierarchy (`h2` instead of `h3`), increased touch targets on carousel dots in `HowItWorks.tsx`, and eliminated initial forced synchronous reflow in `App.tsx` by batching DOM reads before CSS variable writes inside `requestAnimationFrame`.
+- Added an **Edit a copy in calculator** action on `/r/{slug}` public report views (`App.tsx`) so visitors arriving via shared report URLs can clone the workload directly into their builder, fixed mobile wrapping on long share URLs (`ResultsView.tsx`), and added empty-search handling (`CatalogTable.tsx`) plus `vite preview` API proxy config.
+- Measured Chrome mobile Lighthouse against the local production preview + Spring Boot `local` backend: **Performance 92** (`FCP 0.8s`, `LCP 0.8s`, `TBT 340ms`, `CLS 0`), **Accessibility 100**, **Best Practices 100**, and added a Vitest test for shared-report cloning (30 total automated tests).
+**Learned:**
+- Chrome's `forced-reflow-insight` flagged `166ms` of synchronous reflow on mount because `useLayoutEffect` measured active tab pill geometry while the scroll effect wrote CSS variables immediately before calling `getBoundingClientRect()`. Batching reads first inside `requestAnimationFrame` reduced TBT from `450ms` to `340ms` and lifted mobile Performance from `89` to `92`.
+- Inspecting `/r/{slug}` revealed two subtle usability gaps: the public view had no `<h1>` when the hero header was hidden, and shared-link recipients couldn't tweak the numbers directly without retyping them.
+**Stuck on:**
+- Waiting to connect live Render deployment + Neon Postgres URL, real `LLM_API_KEY` / `RESEND_API_KEY`, live URL screenshots + demo video, and raw notes from the 3 required customer interviews ahead of tomorrow's final December 24 submission.
+**Tomorrow:**
+- Final submission day (`2026-12-24`): connect live deployment URL and API credentials, log the 3 real conversations in `CUSTOMER_CONVERSATIONS.md` + any requested UX tweaks, run Lighthouse on the deployed live HTTPS URL, embed screenshots + video link in `README.md`, write all 5 honest reflections in `RETRO.md`, verify green CI, and submit before 11:59 PM IST.

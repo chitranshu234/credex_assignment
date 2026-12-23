@@ -1,6 +1,6 @@
 # Automated Test Suite (`TESTS.md`)
 
-Total automated tests: **29 passing tests** (21 Spring Boot / JUnit 5 backend tests + 8 Vitest / React Testing Library frontend tests).
+Total automated tests: **30 passing tests** (21 Spring Boot / JUnit 5 backend tests + 9 Vitest / React Testing Library frontend tests).
 
 ## How to Run All Tests
 
@@ -53,7 +53,7 @@ npm run test
 - **`backend/src/test/java/com/meterline/tokentrim/security/IpRateLimiterServiceTest.java` (1 test)**
   21. `enforcesHourlyCapAndRecoversAfterWindowExpires` — Verifies sliding-window enforcement at 15 req/hr/IP, IP isolation, and automatic recovery after window expiry.
 
-### 5. Frontend Usage CSV Importer & Component Tests (8 tests)
+### 5. Frontend Usage CSV Importer & Component Tests (9 tests)
 - **`frontend/src/utils/usageCsvImport.test.ts` (3 tests)**
   22. `imports OpenAI-style sample CSV, scales multi-day window to 30 days, and infers cache share` — Verifies multi-day OpenAI CSV scaling to 30-day volume, legacy model mapping, and cache prefix percentage derivation.
   23. `handles Anthropic CSV without request counts and respects quoted fields and batch rows` — Verifies quoted Anthropic usage CSVs, request-count estimation when omitted, and batch ratio inference.
@@ -64,3 +64,4 @@ npm run test
   27. `switches to Model Rates tab and displays verified 6-provider pricing table` — Verifies switching workspace tabs renders the verified 6-provider rate card table.
   28. `loads the Lean Stack (<$50) preset into the workload builder` — Verifies quick preset selection swaps workload lines cleanly into the builder.
   29. `imports sample usage CSV into reviewed workload lines` — Verifies clicking **Sample CSV** populates reviewed workload lines and displays import feedback.
+  30. `clones a shared public report into the editable workload builder` — Verifies visiting `/r/demo123` and clicking **Edit a copy in calculator** populates the builder with the shared workload lines and returns to `/`.
