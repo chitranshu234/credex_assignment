@@ -10,6 +10,13 @@ export default defineConfig({
       "/og": "http://localhost:8080"
     }
   },
+  preview: {
+    port: 4173,
+    proxy: {
+      "/api": "http://localhost:8080",
+      "/og": "http://localhost:8080"
+    }
+  },
   test: {
     globals: true,
     environment: "jsdom",

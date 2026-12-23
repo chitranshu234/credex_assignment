@@ -161,14 +161,14 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
     <section
       id="workload-builder"
       aria-labelledby="builder-heading"
-      className="rounded-2xl border border-emerald-900/12 bg-white/75 p-4 sm:p-5"
+      className="rounded-2xl border border-emerald-900/12 bg-white/75 p-3.5 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-900/10 pb-3.5">
         <div>
           <h2 id="builder-heading" className="text-base font-semibold text-emerald-950">
             Review &amp; edit workload lines
           </h2>
-          <p className="text-xs text-emerald-900/75">
+          <p className="text-xs text-emerald-900">
             Form state persists across page reloads. Covers 6 providers and current Dec 2026 list rates.
           </p>
         </div>
@@ -487,7 +487,7 @@ export const WorkloadBuilder: React.FC<WorkloadBuilderProps> = ({
               </div>
 
               {selectedModel && (
-                <p className="mt-2.5 text-[11px] text-emerald-900/75">
+                <p className="mt-2.5 text-[11px] text-emerald-900">
                   List rate: <span className="font-mono">${selectedModel.inputPer1M}/1M in</span> ·{" "}
                   <span className="font-mono">${selectedModel.outputPer1M}/1M out</span>
                   {selectedModel.supportsCaching && (

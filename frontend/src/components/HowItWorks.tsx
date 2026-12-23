@@ -41,7 +41,7 @@ export function HowItWorks() {
   return (
     <section id="how" aria-labelledby="how-heading" className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
       <div className="space-y-2">
-        <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-900/75">
+        <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-900">
           <span className="h-px w-5 bg-emerald-900/40" aria-hidden="true" />
           How it works
         </span>
@@ -81,17 +81,22 @@ export function HowItWorks() {
               <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
                 {current.kicker}
               </span>
-              <div className="flex gap-1.5">
+              <div className="flex gap-1">
                 {STEPS.map((s, idx) => (
                   <button
                     key={s.kicker}
                     type="button"
                     aria-label={`Select ${s.kicker}`}
+                    aria-pressed={idx === active}
                     onClick={() => setActive(idx)}
-                    className={`h-1.5 rounded-full transition-all ${
-                      idx === active ? "w-8 bg-emerald-800" : "w-4 bg-emerald-900/20"
-                    }`}
-                  />
+                    className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center rounded-full p-1 transition hover:bg-emerald-900/5"
+                  >
+                    <span
+                      className={`h-1.5 rounded-full transition-all ${
+                        idx === active ? "w-7 bg-emerald-800" : "w-3.5 bg-emerald-900/25"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             </div>

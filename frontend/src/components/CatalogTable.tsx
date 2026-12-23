@@ -27,10 +27,10 @@ export function CatalogTable({ catalog }: CatalogTableProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold text-emerald-950">
+          <h2 className="text-base font-semibold text-emerald-950">
             Verified Rate Card ({catalog.models.length} models · 6 providers)
-          </h3>
-          <p className="text-xs text-emerald-900/75">
+          </h2>
+          <p className="text-xs text-emerald-900">
             Checked {catalog.pricingCheckedDate} directly from official provider pricing pages.
           </p>
         </div>
@@ -81,7 +81,7 @@ export function CatalogTable({ catalog }: CatalogTableProps) {
       <div className="overflow-x-auto rounded-xl border border-emerald-900/12 bg-white/75">
         <table className="w-full min-w-[680px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-emerald-900/10 text-[11px] uppercase tracking-wider text-emerald-900/70">
+            <tr className="border-b border-emerald-900/10 text-[11px] uppercase tracking-wider text-emerald-900">
               <th className="px-3.5 py-2.5 font-medium">Model</th>
               <th className="px-3 py-2.5 font-medium">Tier</th>
               <th className="px-3 py-2.5 font-medium">Input / 1M</th>
@@ -92,35 +92,53 @@ export function CatalogTable({ catalog }: CatalogTableProps) {
             </tr>
           </thead>
           <tbody className="divide-y divide-emerald-900/10">
-            {filtered.map((m) => (
-              <tr key={m.id} className="hover:bg-emerald-50/70">
-                <td className="px-3.5 py-2.5">
-                  <div className="font-semibold text-emerald-950">{m.displayName}</div>
-                  <div className="font-mono text-[11px] text-emerald-800/70">{m.id}</div>
-                </td>
-                <td className="px-3 py-2.5">
-                  <span className="rounded-full bg-emerald-100/90 px-2 py-0.5 text-[11px] font-medium text-emerald-900">
-                    {m.tier}
-                  </span>
-                </td>
-                <td className="px-3 py-2.5 font-mono tabular-nums text-emerald-950">${m.inputPer1M.toFixed(2)}</td>
-                <td className="px-3 py-2.5 font-mono tabular-nums text-emerald-950">${m.outputPer1M.toFixed(2)}</td>
-                <td className="px-3 py-2.5 font-mono tabular-nums text-emerald-900/85">
-                  {m.supportsCaching ? `$${m.cacheReadPer1M}` : "—"}
-                </td>
-                <td className="px-3 py-2.5 font-mono tabular-nums text-emerald-900/90">{m.intelligenceIndexScore}</td>
-                <td className="px-3.5 py-2.5 text-right">
-                  <a
-                    href={m.pricingUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-emerald-800 hover:text-emerald-950 hover:underline"
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-4 py-6 text-center text-xs text-emerald-900">
+                  No models match &ldquo;{search}&rdquo;.{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setProviderFilter("ALL");
+                    }}
+                    className="ml-1 font-semibold underline hover:text-emerald-950"
                   >
-                    Rate card <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                  </a>
+                    Clear filters
+                  </button>
                 </td>
               </tr>
-            ))}
+            ) : (
+              filtered.map((m) => (
+                <tr key={m.id} className="hover:bg-emerald-50/70">
+                  <td className="px-3.5 py-2.5">
+                    <div className="font-semibold text-emerald-950">{m.displayName}</div>
+                    <div className="font-mono text-[11px] text-emerald-900">{m.id}</div>
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <span className="rounded-full bg-emerald-100/90 px-2 py-0.5 text-[11px] font-medium text-emerald-950">
+                      {m.tier}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2.5 font-mono tabular-nums text-emerald-950">${m.inputPer1M.toFixed(2)}</td>
+                  <td className="px-3 py-2.5 font-mono tabular-nums text-emerald-950">${m.outputPer1M.toFixed(2)}</td>
+                  <td className="px-3 py-2.5 font-mono tabular-nums text-emerald-950">
+                    {m.supportsCaching ? `$${m.cacheReadPer1M}` : "—"}
+                  </td>
+                  <td className="px-3 py-2.5 font-mono tabular-nums text-emerald-950">{m.intelligenceIndexScore}</td>
+                  <td className="px-3.5 py-2.5 text-right">
+                    <a
+                      href={m.pricingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-emerald-900 hover:text-emerald-950 hover:underline"
+                    >
+                      Rate card <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </a>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
