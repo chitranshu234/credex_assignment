@@ -66,7 +66,7 @@ public class SharePageController {
         PublicReportResponse r = reportOpt.get();
         String monthlySave = NumberFormat.getCurrencyInstance(Locale.US).format(r.summary().totalDirectMonthlySavingsUsd());
         String annualSave = NumberFormat.getCurrencyInstance(Locale.US).format(r.summary().totalDirectAnnualSavingsUsd());
-        String title = HtmlUtils.htmlEscape("Save " + monthlySave + "/mo (" + annualSave + "/yr) — TokenTrim LLM Audit");
+        String title = HtmlUtils.htmlEscape("Save " + monthlySave + "/mo (" + annualSave + "/yr) — Overspec LLM Audit");
         String description = HtmlUtils.htmlEscape("Cut monthly LLM spend from "
                 + NumberFormat.getCurrencyInstance(Locale.US).format(r.summary().totalCurrentMonthlyCostUsd())
                 + " to " + NumberFormat.getCurrencyInstance(Locale.US).format(r.summary().totalOptimizedMonthlyCostUsd())

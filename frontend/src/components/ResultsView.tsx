@@ -75,7 +75,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
       .join("\n");
 
     const md = [
-      `## TokenTrim LLM Cost Audit`,
+      `## Overspec LLM Cost Audit`,
       `- **Current spend:** ${formatUsd(summary.totalCurrentMonthlyCostUsd, true)}/mo`,
       `- **Optimized spend:** ${formatUsd(summary.totalOptimizedMonthlyCostUsd, true)}/mo (${summary.directSavingsPct}% reduction)`,
       `- **Annual direct savings:** ${formatUsd(summary.totalDirectAnnualSavingsUsd)}/yr`,

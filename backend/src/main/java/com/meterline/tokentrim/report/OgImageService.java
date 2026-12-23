@@ -55,7 +55,7 @@ public class OgImageService {
             g.fill(new RoundRectangle2D.Double(86, 84, 310, 44, 22, 22));
             g.setColor(new Color(110, 231, 183));
             g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 20));
-            g.drawString("TOKENTRIM BY METERLINE", 108, 113);
+            g.drawString("OVERSPEC BY METERLINE", 108, 113);
 
             // Subtitle
             g.setColor(new Color(148, 163, 184));

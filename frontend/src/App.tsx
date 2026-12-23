@@ -388,9 +388,9 @@ export function App() {
             <BrandMark size={30} />
             <span className="flex flex-col leading-none">
               <span className="text-sm font-semibold uppercase tracking-[0.14em] text-emerald-950">
-                TokenTrim
+                Overspec
               </span>
-              <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.34em] text-emerald-900/75">
+              <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.34em] text-emerald-900">
                 by Meterline
               </span>
             </span>
@@ -705,10 +705,10 @@ export function App() {
       {/* Atmospheric wordmark footer */}
       <footer className="border-t border-emerald-900/12 pt-10">
         <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-emerald-900/80">
+          <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-emerald-900">
             <div className="flex items-center gap-2.5">
               <BrandMark size={26} />
-              <span className="font-semibold text-emerald-950">TokenTrim by Meterline</span>
+              <span className="font-semibold text-emerald-950">Overspec by Meterline</span>
             </div>
             <span>Deterministic LLM cost optimizer · Verified Dec 2026 official rate cards</span>
           </div>
@@ -716,14 +716,14 @@ export function App() {
           <div className="tt-wordmark mt-6" aria-hidden="true">
             <svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMin meet" className="h-auto w-full">
               <text x="600" y="195" textAnchor="middle" fontSize="240" textLength="1120" lengthAdjust="spacingAndGlyphs">
-                tokentrim
+                overspec
               </text>
               <path d="M-20 210 Q600 45 1220 210" fill="none" stroke="rgba(16, 70, 50, 0.25)" />
             </svg>
           </div>
 
-          <div className="flex flex-wrap justify-between gap-3 border-t border-emerald-900/10 py-5 text-xs text-emerald-900/75">
-            <span>© {new Date().getFullYear()} TokenTrim · Meterline assignment build</span>
+          <div className="flex flex-wrap justify-between gap-3 border-t border-emerald-900/10 py-5 text-xs text-emerald-900">
+            <span>© {new Date().getFullYear()} Overspec · Meterline assignment build</span>
             <span>Zero secrets in client · Public links strip email &amp; company</span>
           </div>
         </div>

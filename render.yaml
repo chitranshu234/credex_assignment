@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: tokentrim-by-meterline
+    name: overspec-by-meterline
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
@@ -21,4 +21,4 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: EMAIL_FROM
-        value: "TokenTrim by Meterline <onboarding@resend.dev>"
+        value: "Overspec by Meterline <onboarding@resend.dev>"

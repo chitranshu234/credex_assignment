@@ -52,13 +52,13 @@ public class ResendEmailService implements EmailService {
         String monthly = NumberFormat.getCurrencyInstance(Locale.US).format(monthlySavingsUsd);
         String annual = NumberFormat.getCurrencyInstance(Locale.US).format(annualSavingsUsd);
         String subject = alertOnly
-                ? "Your TokenTrim stack baseline + price-drop alerts are active"
-                : "Your TokenTrim LLM Audit: Save " + monthly + "/mo (" + annual + "/yr)";
+                ? "Your Overspec stack baseline + price-drop alerts are active"
+                : "Your Overspec LLM Audit: Save " + monthly + "/mo (" + annual + "/yr)";
 
         String safeUrl = HtmlUtils.htmlEscape(shareUrl);
         String html = """
                 <div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0f172a;">
-                  <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#059669;text-transform:uppercase;">TokenTrim by Meterline</p>
+                  <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:#059669;text-transform:uppercase;">Overspec by Meterline</p>
                   <h1 style="font-size:24px;margin:8px 0 12px;">%s</h1>
                   <p style="font-size:15px;line-height:1.6;color:#334155;">%s</p>
                   <p style="margin:24px 0;">

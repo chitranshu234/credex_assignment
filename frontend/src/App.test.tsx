@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import App from "./App";
 
-describe("TokenTrim App", () => {
+describe("Overspec App", () => {
   beforeEach(() => {
     window.history.pushState({}, "", "/");
     localStorage.clear();

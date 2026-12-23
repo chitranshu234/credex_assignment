@@ -45,7 +45,7 @@ tokentrim:
     timeout-ms: ${LLM_TIMEOUT_MS:12000}
   email:
     resend-api-key: ${RESEND_API_KEY:}
-    from-address: ${EMAIL_FROM:TokenTrim by Meterline <onboarding@resend.dev>}
+    from-address: ${EMAIL_FROM:Overspec by Meterline <onboarding@resend.dev>}
   rate-limit:
     ai-per-hour: ${RATE_LIMIT_AI_PER_HOUR:15}
     leads-per-hour: ${RATE_LIMIT_LEADS_PER_HOUR:10}

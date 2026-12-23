@@ -15,7 +15,7 @@ const STEPS = [
   {
     kicker: "02 · Waterfall",
     title: "Sequential optimization without double-counting.",
-    text: "Most calculators inflate savings by adding caching percentages onto models they just told you to drop. TokenTrim computes every lever strictly in order.",
+    text: "Most calculators inflate savings by adding caching percentages onto models they just told you to drop. Overspec computes every lever strictly in order.",
     points: [
       "Model Downgrade -> Smart Routing -> Prompt Caching -> Batch API",
       "Respects provider cache floors (1,024 vs 4,096 prefix tokens)",
