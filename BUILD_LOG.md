@@ -67,3 +67,19 @@
 - Waiting to connect live Render deployment + Neon Postgres URL, real `LLM_API_KEY` / `RESEND_API_KEY`, live URL screenshots + demo video, and raw notes from the 3 required customer interviews ahead of tomorrow's final December 24 submission.
 **Tomorrow:**
 - Final submission day (`2026-12-24`): connect live deployment URL and API credentials, log the 3 real conversations in `CUSTOMER_CONVERSATIONS.md` + any requested UX tweaks, run Lighthouse on the deployed live HTTPS URL, embed screenshots + video link in `README.md`, write all 5 honest reflections in `RETRO.md`, verify green CI, and submit before 11:59 PM IST.
+
+## Day 6 — 2026-12-24
+**Hours worked:** 5.5
+**Shipped today:**
+- Provisioned Supabase PostgreSQL (IPv4 Session Pooler) and deployed the unified full-stack Docker container live on Render (`https://credex-assignment-qrsq.onrender.com/`) with `-XX:MaxRAMPercentage=70.0`, `hikari.maximum-pool-size: 5`, and `cron-job.org` health keepalive on `/actuator/health`.
+- Fixed live Google AI Studio `AQ.` key auth (`x-goog-api-key` header) and timeout on `gemini-2.5-flash` by moving default Gemini model to `gemini-3.5-flash-lite` (`HttpLlmClient.java`), verified live extraction across multiple multi-line workloads, and configured Resend email delivery.
+- Caught and fixed Linux DejaVu font text clipping on live `/og/{slug}.png` social cards (`OgImageService.java` dynamic `FontMetrics` pill sizing and `fitBoldFont`), verified visually on `/og/gavvxe892q.png`.
+- Conducted and logged three 10–15 minute voice-call conversations in `CUSTOMER_CONVERSATIONS.md`, added rate-limit & abuse-cap docs to `ARCHITECTURE.md` / `METRICS.md`, added live screenshots in `docs/screenshots/`, updated `README.md` and `PROMPTS.md`, and completed all five 150–400 word answers in `RETRO.md`.
+- Verified Chrome Mobile Lighthouse directly on the live Render URL: **Performance 96** (`FCP 1.1s`, `LCP 1.1s`, `TBT 230ms`, `CLS 0`), **Accessibility 100**, **Best Practices 100**, **SEO 100**.
+**Learned:**
+- Visual verification on the live deployed Render container caught two environment-specific issues automated H2 tests couldn't: `gemini-2.5-flash` thinking overhead triggering 12s HTTP timeouts, and Linux `ttf-dejavu` glyph widths clipping fixed-coordinate Java2D OG banners (`310px` vs measured width).
+- Re-checking Supabase's pooler docs confirmed Render Free's IPv4 containers require Session Pooler (port `5432`, percent-encoded URI credentials, `?sslmode=require`) rather than Supabase's Direct IPv6 host or Transaction Pooler `6543`.
+**Stuck on:**
+- None — deployment, live Resend email, live screenshots, Google Drive demo video, customer voice-call notes, and retrospective completed ahead of the 11:59 PM IST deadline.
+**Tomorrow:**
+- Submission complete by `2026-12-24 11:59 PM IST`.

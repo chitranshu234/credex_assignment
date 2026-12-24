@@ -2,15 +2,24 @@
 
 Overspec is a free, zero-login LLM API cost optimizer that turns plain-English workload descriptions or structured traffic inputs into a deterministic, benchmark-backed savings report across 6 providers. Built for engineering leads and startup founders whose monthly LLM bills have quietly scaled on unoptimized frontier models, it surfaces immediate model-downgrade, routing, prompt-caching, and batch-API savings and routes high-headroom teams to Meterline's 20% committed-capacity gateway.
 
-**Live Deployed URL:** `[Pending production deploy — planned Day 4/5]`  
-**Demo Video:** `[Pending walkthrough recording — planned Day 6]`
+**Live Deployed URL:** https://credex-assignment-qrsq.onrender.com/  
+**Demo Video:** https://drive.google.com/file/d/1JQL-hyskE_girQcNki5vW9x2xgF4-sZe/view?usp=sharing  
+**Live Chrome Lighthouse (Mobile):** Performance `96` · Accessibility `100` · Best Practices `100` · SEO `100`
 
 ## Screenshots
 
-*(Screenshots of the live deployed app will be captured and linked once deployed on Day 4/5.)*
-- Plain-English Intake & AI-Inferred Review Badges — `[Pending]`
-- Headline Savings & Lever Waterfall Chart — `[Pending]`
-- Per-Line Breakdown, Top 3 Model Alternatives & OG Social Card — `[Pending]`
+- **Plain-English AI Intake & Live Extraction:**  
+  ![Plain-English AI Intake](docs/screenshots/1-plain-english-intake.jpg)
+- **Reviewed Workload Lines & `INFERRED` Badges:**  
+  ![Reviewed Workload Lines](docs/screenshots/2-workload-inferred-review.jpg)
+- **Audit Results, Waterfall Chart & High-Savings CTA:**  
+  ![Audit Results Waterfall](docs/screenshots/3-results-waterfall.jpg)
+- **Per-Line Breakdown, Top 3 Model Options & Lead Capture:**  
+  ![Per-Line Breakdown and Top 3 Options](docs/screenshots/4-per-line-top3-options.jpg)
+- **Dynamic 1200×630 Open Graph PNG Card (`/og/{slug}.png`):**  
+  ![Dynamic OG Card](docs/screenshots/5-og-social-card.jpg)
+- **Live Mobile Lighthouse Report (`96 / 100 / 100 / 100`):**  
+  ![Lighthouse Mobile Report](docs/screenshots/6-lighthouse-mobile-audit.jpg)
 
 ## Quick Start
 

@@ -58,7 +58,7 @@ npm run test
   22. `imports OpenAI-style sample CSV, scales multi-day window to 30 days, and infers cache share` — Verifies multi-day OpenAI CSV scaling to 30-day volume, legacy model mapping, and cache prefix percentage derivation.
   23. `handles Anthropic CSV without request counts and respects quoted fields and batch rows` — Verifies quoted Anthropic usage CSVs, request-count estimation when omitted, and batch ratio inference.
   24. `rejects malformed CSVs lacking a model column cleanly` — Verifies missing schema headers produce clear validation errors.
-- **`frontend/src/App.test.tsx` (5 tests)**
+- **`frontend/src/App.test.tsx` (6 tests)**
   25. `renders hero, plain-English intake, and workload builder with 6 providers` — Verifies core intake and calculation controls render accessibly without login.
   26. `persists workload edits in localStorage across reload` — Verifies workload edits persist cleanly in `localStorage` across component unmount/remount.
   27. `switches to Model Rates tab and displays verified 6-provider pricing table` — Verifies switching workspace tabs renders the verified 6-provider rate card table.
