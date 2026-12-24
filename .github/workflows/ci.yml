@@ -1,4 +1,4 @@
-name: TokenTrim CI
+name: Overspec CI
 
 on:
   push:

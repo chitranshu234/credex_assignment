@@ -33,7 +33,7 @@ flowchart LR
    - `IntakeSchemaValidator` strips optional markdown fences, validates JSON structure, resolves legacy model aliases (`gpt-4o` -> `gpt-6.2-sol`), enforces numeric bounds, and returns structured `IntakeLineSuggestion[]` with explicit `inferredFields`.
    - If AI is off, timed out, rate-limited, over daily budget, or fails validation, the backend returns `fallbackUsed: true` with a clear status message and the UI smoothly directs focus to the manual builder.
 2. **Human Review & Persistence**:
-   - Extracted values populate `WorkloadBuilder` in React, persisted in `localStorage` across page reloads. Any AI-guessed fields carry an amber `"AI inferred"` badge. No cost is calculated until the user clicks **Calculate savings breakdown**.
+   - Extracted values populate `WorkloadBuilder` in React, persisted in `localStorage` across page reloads. Any AI-guessed or CSV-estimated fields carry an amber `"Inferred"` badge. No cost is calculated until the user clicks **Calculate savings breakdown**.
 3. **Deterministic Audit (`/api/audit/calculate` & `/api/reports`)**:
    - `CostEngineService` evaluates each line sequentially (`Baseline -> Model Downgrade -> Smart Routing -> Prompt Caching -> Batch Pricing -> Meterline 20% Committed Capacity`) using `BigDecimal` arithmetic rounded cleanly per stage so the sum of direct levers equals `Baseline - Optimized` to the exact cent.
    - Creating a shareable report stores `input_json` and `result_json` in `audit_reports` with a unique URL-safe `slug` and returns `PublicReportResponse` (no email or company metadata).
@@ -49,8 +49,10 @@ flowchart LR
 
 ## Keeping LLM Cost & Latency Bounded
 
-- **Hard daily spend cap (`$4.50/day`)**: `DailySpendTrackerService` reserves `$0.02` worst-case cost in a synchronized DB-backed counter *before* firing an outbound HTTP request and reconciles actual token usage afterward. Even under coordinated abuse, spend cannot cross `$5/day`.
-- **Input & rate limits**: `2,000` max input characters (`@Size(max = 2000)`), `15` intake calls/hr/IP, `max_tokens = 1200` on the LLM call.
+- **Hard daily spend cap (`$4.50/day`)**: `DailySpendTrackerService` reserves `$0.02` worst-case cost in a synchronized DB-backed counter *before* firing an outbound HTTP request and reconciles actual token usage afterward. Even under coordinated abuse, spend cannot cross `$5/day`. When the cap is reached, `/api/intake/parse` skips the LLM and returns `fallbackUsed: true` with a clear banner directing the user to manual entry or CSV upload (zero downtime for cost calculations).
+- **Per-IP rate limits & input size caps on both endpoints**:
+  - **LLM Intake (`POST /api/intake/parse`)**: `2,000` max input characters (`@Size(max = 2000)`), `max_tokens = 1200`, and `15` requests/hour per client IP (resolved from `X-Forwarded-For` / remote IP via `IpRateLimiterService`). Exceeding 15 req/hr triggers graceful manual fallback (`fallbackUsed: true`).
+  - **Lead Capture (`POST /api/leads`)**: Validated email/length bounds and `10` requests/hour per client IP via `IpRateLimiterService` (storing only a SHA-256 hash of client IP). Exceeding the limit rejects with HTTP `429 Too Many Requests` (`"Too many save attempts from this IP. Please try again later."`).
 - **Bounded latency**: `HttpClient` uses a `5s` TCP connect timeout and `12s` request timeout. If exceeded, the API degrades gracefully to `fallbackUsed: true` rather than hanging the UI.
 - **Zero LLM in calculation/results**: Recalculating edits, saving reports, and generating OG cards never invoke an LLM (`0ms` AI latency, `$0` AI cost).
 
