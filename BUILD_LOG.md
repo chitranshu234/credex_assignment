@@ -1,6 +1,15 @@
 # Build Log
 
-## Day 1 — 2026-12-20
+*(Assignment released `2026-12-18`; 6-day build window `2026-12-19` through `2026-12-24`.)*
+
+## Day 1 — 2026-12-19
+**Hours worked:** 0
+**Shipped today:** Nothing committed yet — took the day after the Dec 18 brief release to read the assignment requirements and plan the React/Tailwind + Spring Boot + PostgreSQL architecture before starting implementation on Dec 20.
+**Learned:** Strict root documentation filenames, benchmark sourcing (`PRICING_SOURCES.md` / `MODEL_TIERS.md`), and deterministic-vs-LLM boundaries carry heavy evaluation weight alongside working code.
+**Stuck on:** Selecting the best lightweight PostgreSQL + hosting path without adding local Docker overhead.
+**Tomorrow:** Verify current Dec 2026 pricing across all 6 providers and ship the initial backend engine, database schema, and frontend UI.
+
+## Day 2 — 2026-12-20
 **Hours worked:** 5
 **Shipped today:**
 - Researched and verified live December 20, 2026 official pricing pages across all 6 required providers (OpenAI GPT-6 series, Anthropic Claude 5.5 / Fable 5.2, Google Gemini 4 / 3.8 / 3.5, Mistral 5 / Large 4 / Ministral, DeepSeek V4 Pro & Flash, and Together AI open-weight serverless including Meta Muse Spark Open & Muse Glimmer 30B).
@@ -15,7 +24,7 @@
 **Tomorrow:**
 - Wire hosted Postgres (Neon/Supabase) and live LLM API key, test adversarial plain-English prompts against `PlainEnglishIntakeService` (logging real failures/fixes in `PROMPTS.md`), and conduct/schedule the first real customer conversation.
 
-## Day 2 — 2026-12-21
+## Day 3 — 2026-12-21
 **Hours worked:** 2.5
 **Shipped today:**
 - Added optional root `.env` import (`spring.config.import`) in `application.yml` so local runs don't require manual shell exports, and hardened `IntakeSchemaValidator` against prose-wrapped JSON payloads, comma-formatted quoted integer strings, and expanded model aliases (`llama-3.3-70b`, `deepseek-r1`, `claude-3.7-sonnet`).
@@ -30,7 +39,7 @@
 **Tomorrow:**
 - Wire live Postgres + LLM intake key + Resend key, test real end-to-end persistence and email delivery, and start recording real customer interview notes in `CUSTOMER_CONVERSATIONS.md`.
 
-## Day 3 — 2026-12-22
+## Day 4 — 2026-12-22
 **Hours worked:** 3
 **Shipped today:**
 - Hardened cloud deployment and Postgres compatibility: added `PostgresUrlEnvironmentPostProcessor` (registered via `META-INF/spring.factories`) so `postgres://` and `postgresql://` URIs from Neon/Render/Supabase normalize cleanly to JDBC, added Alpine `fontconfig` + `ttf-dejavu` packages in `Dockerfile` so Java2D `/og/{slug}.png` rendering works headless in Linux containers, improved `/r/{slug}` HTML meta tag injection for minified Vite builds, added `render.yaml`, and added optional `LLM_BASE_URL` support in `HttpLlmClient`.
@@ -44,7 +53,7 @@
 **Tomorrow:**
 - Deploy live URL on Render + Neon Postgres, verify live AI intake + Resend email delivery end to end, incorporate feedback from real customer conversations into `CUSTOMER_CONVERSATIONS.md` + product polish, run mobile Lighthouse audit (>=85 Perf, >=90 A11y/Best Practices), and capture screenshots + demo video.
 
-## Day 4 — 2026-12-23
+## Day 5 — 2026-12-23
 **Hours worked:** 3
 **Shipped today:**
 - Ran local production Chrome mobile Lighthouse audits and resolved flagged accessibility and layout-reflow issues: added `frontend/public/favicon.svg` + theme metadata to clear console 404s, moved primary interactive panels under a proper `<main>` landmark with a skip link, linked `tablist`/`tabpanel` ARIA attributes with Left/Right keyboard navigation in `App.tsx`, fixed `CatalogTable` heading hierarchy (`h2` instead of `h3`), increased touch targets on carousel dots in `HowItWorks.tsx`, and eliminated initial forced synchronous reflow in `App.tsx` by batching DOM reads before CSS variable writes inside `requestAnimationFrame`.

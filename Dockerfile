@@ -19,4 +19,4 @@ RUN apk add --no-cache fontconfig ttf-dejavu
 WORKDIR /app
 COPY --from=backend-builder /app/backend/target/tokentrim-backend-*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-Djava.awt.headless=true", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70.0", "-Djava.awt.headless=true", "-jar", "/app/app.jar"]

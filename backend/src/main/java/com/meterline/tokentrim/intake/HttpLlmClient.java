@@ -92,7 +92,7 @@ public class HttpLlmClient implements LlmClient {
 
     private LlmCompletionResult callGemini(AppProperties.AiConfig ai, String systemPrompt, String userDescription, int timeoutMs) {
         try {
-            String model = (ai.model() == null || ai.model().isBlank()) ? "gemini-3.5-flash-lite" : ai.model();
+            String model = (ai.model() == null || ai.model().isBlank()) ? "gemini-2.5-flash" : ai.model();
             Map<String, Object> body = Map.of(
                     "systemInstruction", Map.of("parts", List.of(Map.of("text", systemPrompt))),
                     "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", userDescription)))),
@@ -103,11 +103,12 @@ public class HttpLlmClient implements LlmClient {
                     )
             );
             String json = objectMapper.writeValueAsString(body);
-            URI uri = URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + ai.apiKey());
+            URI uri = URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent");
             HttpRequest req = HttpRequest.newBuilder()
                     .uri(uri)
                     .timeout(Duration.ofMillis(timeoutMs))
                     .header("Content-Type", "application/json")
+                    .header("x-goog-api-key", ai.apiKey())
                     .POST(HttpRequest.BodyPublishers.ofString(json))
                     .build();
 

@@ -13,6 +13,9 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/tokentrim}
     username: ${DATABASE_USERNAME:tokentrim}
     password: ${DATABASE_PASSWORD:tokentrim_dev}
+    hikari:
+      maximum-pool-size: 5
+      connection-timeout: 15000
   jpa:
     open-in-view: false
     hibernate:

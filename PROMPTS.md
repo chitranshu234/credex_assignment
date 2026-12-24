@@ -2,7 +2,7 @@
 
 **Boundary rule**: Plain-English intake is the **only** place in Overspec where an LLM is invoked. All token pricing, model downgrade selection, routing splits, caching math, and batch discounts run in deterministic Java code (`CostEngineService.java`).
 
-## System Prompt (Current Version — Day 1)
+## System Prompt (`2026-12-20` baseline)
 
 Defined in `backend/src/main/java/com/meterline/tokentrim/intake/PlainEnglishIntakeService.java`:
 
@@ -49,4 +49,4 @@ Rules:
 
 - **Why we prohibit the LLM from recommending cheaper models**: Early design sketches considered having the parser also suggest target models, which blurs deterministic accountability and risks hallucinated pricing. Constraining the LLM purely to extraction of *current* state keeps recommendations 100% auditable.
 - **Why `inferredFields` is explicit**: Users who write `"about 40k chats a month, long system prompt"` never specify exact token counts. Requiring the model to list every guessed field drives the `"Inferred"` warning badges in `WorkloadBuilder.tsx` so users inspect guesses before calculating.
-- **Day 2 hardening (`2026-12-21`)**: Early parser tests highlighted two recurring LLM output quirks even under JSON mode: (1) occasional leading/trailing conversational prose around the `{...}` block, and (2) quoted integer strings such as `"50,000"`. `IntakeSchemaValidator.java` now extracts the outermost balanced `{...}` object, normalizes comma-formatted integer strings cleanly, and expands family aliases (`llama-3.3-70b`, `llama-4-maverick`, `deepseek-r1`, `claude-3.7-sonnet`, `gemini-2.0-flash`).
+- **Validator hardening (`2026-12-21`)**: Early parser tests highlighted two recurring LLM output quirks even under JSON mode: (1) occasional leading/trailing conversational prose around the `{...}` block, and (2) quoted integer strings such as `"50,000"`. `IntakeSchemaValidator.java` now extracts the outermost balanced `{...}` object, normalizes comma-formatted integer strings cleanly, and expands family aliases (`llama-3.3-70b`, `llama-4-maverick`, `deepseek-r1`, `claude-3.7-sonnet`, `gemini-2.0-flash`).
