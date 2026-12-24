@@ -50,28 +50,33 @@ public class OgImageService {
             g.setColor(new Color(45, 130, 110, 120));
             g.draw(new RoundRectangle2D.Double(42, 42, WIDTH - 84, HEIGHT - 84, 28, 28));
 
-            // Header badge
+            // Header badge (width measured dynamically so font metrics never clip)
+            String badgeText = "OVERSPEC BY METERLINE";
+            Font badgeFont = new Font(Font.SANS_SERIF, Font.BOLD, 20);
+            g.setFont(badgeFont);
+            int badgeWidth = g.getFontMetrics().stringWidth(badgeText) + 44;
             g.setColor(new Color(16, 185, 129, 36));
-            g.fill(new RoundRectangle2D.Double(86, 84, 310, 44, 22, 22));
+            g.fill(new RoundRectangle2D.Double(86, 84, badgeWidth, 44, 22, 22));
             g.setColor(new Color(110, 231, 183));
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 20));
-            g.drawString("OVERSPEC BY METERLINE", 108, 113);
+            g.drawString(badgeText, 108, 113);
 
             // Subtitle
             g.setColor(new Color(148, 163, 184));
             g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 22));
             g.drawString("LLM Cost Optimization Audit  •  " + s.lineResults().size() + " workload line(s)", 86, 175);
 
-            // Hero Savings Number
+            // Hero Savings Number (fit safely inside 1020px card content width)
             String monthlySave = formatUsd(s.totalDirectMonthlySavingsUsd());
             String annualSave = formatUsd(s.totalDirectAnnualSavingsUsd());
+            String heroText = "Save " + monthlySave + "/mo";
             g.setColor(new Color(52, 211, 153));
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 88));
-            g.drawString("Save " + monthlySave + "/mo", 86, 285);
+            g.setFont(fitBoldFont(g, heroText, 88, 52, 1020));
+            g.drawString(heroText, 86, 285);
 
+            String summaryLine = annualSave + " / year (" + s.directSavingsPct() + "% reduction) via model + caching + batch";
             g.setColor(new Color(226, 232, 240));
-            g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 34));
-            g.drawString(annualSave + " / year (" + s.directSavingsPct() + "% reduction) via model + caching + batch", 86, 345);
+            g.setFont(fitBoldFont(g, summaryLine, 32, 20, 1020));
+            g.drawString(summaryLine, 86, 345);
 
             // Two comparison pills
             drawMetricBox(g, 86, 395, 480, 140, "CURRENT MONTHLY SPEND", formatUsd(s.totalCurrentMonthlyCostUsd()) + "/mo", new Color(248, 113, 113));
@@ -105,6 +110,16 @@ public class OgImageService {
         g.setColor(accent);
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 46));
         g.drawString(value, x + 28, y + 106);
+    }
+
+    private static Font fitBoldFont(Graphics2D g, String text, int maxSize, int minSize, int maxWidth) {
+        for (int size = maxSize; size >= minSize; size -= 2) {
+            Font candidate = new Font(Font.SANS_SERIF, Font.BOLD, size);
+            if (g.getFontMetrics(candidate).stringWidth(text) <= maxWidth) {
+                return candidate;
+            }
+        }
+        return new Font(Font.SANS_SERIF, Font.BOLD, minSize);
     }
 
     private static String formatUsd(BigDecimal amount) {

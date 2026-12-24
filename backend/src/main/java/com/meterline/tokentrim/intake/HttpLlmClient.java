@@ -92,7 +92,7 @@ public class HttpLlmClient implements LlmClient {
 
     private LlmCompletionResult callGemini(AppProperties.AiConfig ai, String systemPrompt, String userDescription, int timeoutMs) {
         try {
-            String model = (ai.model() == null || ai.model().isBlank()) ? "gemini-2.5-flash" : ai.model();
+            String model = (ai.model() == null || ai.model().isBlank()) ? "gemini-3.5-flash-lite" : ai.model();
             Map<String, Object> body = Map.of(
                     "systemInstruction", Map.of("parts", List.of(Map.of("text", systemPrompt))),
                     "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", userDescription)))),
